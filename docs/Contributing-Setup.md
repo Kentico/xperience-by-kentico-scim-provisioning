@@ -95,9 +95,26 @@ dotnet user-secrets set "Mail:UseExistingServer" false --project examples/AppHos
 
 The root `.mcp.json` registers the Aspire MCP server (`aspire agent mcp`), so AI agents can list resources, read logs, and restart them. `aspire agent init` can also install Aspire's agent skills; note that it adds Aspire telemetry hooks to your global agent settings unless `ASPIRE_CLI_TELEMETRY_OPTOUT=true` is set.
 
+### Mock identity provider
+
+`examples/MockIdp` stands in for Okta and Entra ID. It keeps its own directory of users and groups (`examples/MockIdp/App_Data/mockidp.json`, gitignored) and pushes every change to DancingGoat's SCIM endpoint the way the chosen vendor does, quirks included. `aspire run` starts it (dashboard link "Mock IdP"); on its own: `dotnet run --project examples/MockIdp` (port 44231).
+
+- Its page at <http://localhost:44231> shows the configuration, users, groups, and the SCIM request log, with buttons for each action. The e2e tests drive the same actions through its control API (`/api/*`, listed at the top of `examples/MockIdp/Program.cs`).
+- Configure it with the SCIM base URL (`http://localhost:44221/scim/v2`), a token created on the **Tokens** page of **SCIM Provisioning (Labs)**, and a profile: `okta`, or `entra` with or without the `aadOptscim062020` flag. Configuration is global: one run at a time.
+- DancingGoat's Development and CI settings allow SCIM over HTTP (`ScimProvisioning:RequireHttps` = `false`) and check the admin security stamp on every request (`AdminSecurityStampValidatorOptions:ValidationInterval` = `00:00:00`), so SCIM offboarding ends sessions at once.
+- `tests/scim-smoke` has PowerShell smoke scripts that check the database directly (`Invoke-ScimSmoke.ps1`, `Invoke-MockIdpSmoke.ps1`); see their help.
+
+### SCIM module classes
+
+The library's module has the code name `CMS.Labs.ScimProvisioning`. The `CMS` prefix makes it a system module, so customers' `--kxp-codegen` runs skip its classes (see "Module classes in the administration" in the [Usage Guide](Usage-Guide.md)). Its classes keep the `KenticoLabs.Scim*` code names, object types, and `KenticoLabs_Scim*` tables.
+
+- DancingGoat's Development settings turn on development mode (`"CMSDevelopmentMode": true` in `appsettings.Development.json`). Without it, the **Modules** application shows the module read-only with an empty **Classes** tab, and the code generator skips the classes. The CI settings leave it off.
+- The management MCP cannot change classes of system modules. Change SCIM classes in the **Modules** application (development mode), then update `ScimSchemaDefinition` in `src/Kentico.Xperience.Labs.ScimProvisioning/Installation` so the installer creates the same schema in customer databases.
+- Regenerate the Info classes with `./scripts/Update-ScimInfoClasses.ps1` (`-NoBuild` while DancingGoat runs). The generator has no per-class output path, so the script passes `--location` (`src/Kentico.Xperience.Labs.ScimProvisioning/Data/{name}`) and `--namespace` (`Kentico.Xperience.Labs.ScimProvisioning.Data`). In development mode the generator writes non-partial classes; the script adds `partial` back, because the object type configuration (CI off, logging) lives in the `*Info.cs` partial classes next to them.
+
 ### End-to-end tests
 
-Playwright tests for the live site and the administration live in `tests/e2e`; they need a licensed database. See [`tests/e2e/README.md`](../tests/e2e/README.md).
+Playwright tests for the live site, the administration, and the SCIM lifecycle (MockIdp → DancingGoat) live in `tests/e2e`; they need a licensed database and Mailpit. See [`tests/e2e/README.md`](../tests/e2e/README.md).
 
 ## Development Workflow
 

@@ -26,6 +26,19 @@ var dancingGoat = builder.AddDotnetProject("dancinggoat", Path.Combine(repositor
         }
     });
 
+// Mock identity provider (Okta / Entra style SCIM client) that provisions into DancingGoat's SCIM endpoint.
+// Its page and control API: the "Mock IdP" link. Port fixed by its launch profile (44231) for e2e tests.
+builder.AddDotnetProject("mockidp", Path.Combine(repositoryRoot, "examples", "MockIdp", "MockIdp.csproj"))
+    .WithEnvironment("MockIdp__ScimBaseUrl", ReferenceExpression.Create($"{dancingGoat.GetEndpoint("http")}/scim/v2"))
+    .WithHttpHealthCheck("/health")
+    .WithUrls(context =>
+    {
+        if (context.Urls.FirstOrDefault(url => url.Endpoint?.EndpointName == "http") is { } page)
+        {
+            page.DisplayText = "Mock IdP";
+        }
+    });
+
 if (builder.Configuration.GetValue("Mail:UseExistingServer", true))
 {
     // Not started or stopped by Aspire: docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit

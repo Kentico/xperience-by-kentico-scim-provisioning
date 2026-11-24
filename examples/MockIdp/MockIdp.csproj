@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Local stand-in for Okta and Microsoft Entra: sends their style of SCIM requests to a SCIM base URL.
+       Test tooling only. Control API: Program.cs. -->
+  <PropertyGroup>
+    <RootNamespace>MockIdp</RootNamespace>
+  </PropertyGroup>
+
+</Project>

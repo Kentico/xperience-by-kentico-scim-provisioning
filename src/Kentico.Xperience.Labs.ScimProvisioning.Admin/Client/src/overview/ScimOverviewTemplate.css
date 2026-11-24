@@ -1,0 +1,26 @@
+/* Based on the design system's OverviewPageTemplate and InfoCardGroup styles */
+.ScimOverview {
+  max-width: 1080px;
+  /* The section layout already pads its content; align with the standard listing and edit pages */
+  padding-bottom: var(--spacing-xxl);
+  color: var(--color-text-default-on-light);
+}
+
+.ScimOverview-steps {
+  margin: var(--spacing-xs) 0 0;
+  padding-left: var(--spacing-xl);
+  font-family: var(--typeface-product-secondary);
+  font-size: var(--font-size-m);
+  line-height: var(--line-l);
+}
+
+/* InfoCardGroup: a row of metric cards that wraps on narrow views */
+.ScimOverview-cards {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--spacing-l);
+}
+
+.ScimOverview-cards > * {
+  flex: 1 1 200px;
+}

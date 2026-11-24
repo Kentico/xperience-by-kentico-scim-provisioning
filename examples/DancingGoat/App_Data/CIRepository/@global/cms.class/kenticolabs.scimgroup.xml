@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.class>
+  <ClassDisplayName>SCIM group</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="ScimGroupID" columntype="integer" enabled="true" guid="332134cd-4882-4b0d-85cf-aabbf44b6040" isPK="true" />
+      <field column="ScimGroupGuid" columntype="guid" enabled="true" guid="5c5029de-d2ec-413d-aa0e-eb39dde6b250">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field column="ScimGroupDisplayName" columnsize="450" columntype="text" enabled="true" guid="4e2d747f-d164-4fea-90c0-52637f3c7c05">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field allowempty="true" column="ScimGroupExternalId" columnsize="255" columntype="text" enabled="true" guid="b6ab28ce-bbe7-4338-9f01-d8a63f72ffcd">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field allowempty="true" column="ScimGroupRoleID" columntype="integer" enabled="true" guid="8c834aca-47d8-4ea4-8b8f-d347fb4f29ba" refobjtype="cms.role" reftype="NotRequired">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field column="ScimGroupCreated" columnprecision="7" columntype="datetime" enabled="true" guid="d592ae3f-f976-445d-914f-47069f45951f">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field column="ScimGroupLastModified" columnprecision="7" columntype="datetime" enabled="true" guid="838e2e70-dd5e-46b2-b9fe-42efefc4e18c">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>b2d0303b-bf03-44f9-8657-3cba33c1cb89</ClassGUID>
+  <ClassHasUnmanagedDbSchema>False</ClassHasUnmanagedDbSchema>
+  <ClassName>KenticoLabs.ScimGroup</ClassName>
+  <ClassResourceID>
+    <CodeName>CMS.Labs.ScimProvisioning</CodeName>
+    <GUID>dea92fdb-ee3b-47b3-848a-a3190f25f5f7</GUID>
+    <ObjectType>cms.resource</ObjectType>
+  </ClassResourceID>
+  <ClassTableName>KenticoLabs_ScimGroup</ClassTableName>
+  <ClassType>Other</ClassType>
+</cms.class>

@@ -2,6 +2,7 @@
   <Folder Name="/examples/">
     <Project Path="examples/AppHost/AppHost.csproj" />
     <Project Path="examples/DancingGoat/DancingGoat.csproj" />
+    <Project Path="examples/MockIdp/MockIdp.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Kentico.Xperience.Labs.ScimProvisioning.Admin/Kentico.Xperience.Labs.ScimProvisioning.Admin.csproj" />

@@ -1,0 +1,8 @@
+.ScimCreateToken {
+  color: var(--color-text-default-on-light);
+}
+
+.ScimCreateToken-details {
+  display: flex;
+  gap: var(--spacing-xxl);
+}

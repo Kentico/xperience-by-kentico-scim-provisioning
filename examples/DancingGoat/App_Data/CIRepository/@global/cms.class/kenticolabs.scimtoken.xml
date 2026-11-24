@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.class>
+  <ClassCodeGenerationSettings>
+    <Data>
+      <DisplayNameColumn>ScimTokenName</DisplayNameColumn>
+      <GUIDColumn>ScimTokenGuid</GUIDColumn>
+    </Data>
+  </ClassCodeGenerationSettings>
+  <ClassDisplayName>SCIM token</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="ScimTokenID" columntype="integer" enabled="true" guid="cb656352-d680-4ea3-b7a1-da305b15e73e" isPK="true" />
+      <field column="ScimTokenGuid" columntype="guid" enabled="true" guid="fdac313f-5453-4efe-aa92-c54cf8452e35">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field column="ScimTokenName" columnsize="200" columntype="text" enabled="true" guid="7adca5ec-591f-4d4a-a53b-c6b16843270d">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field column="ScimTokenPrefix" columnsize="16" columntype="text" enabled="true" guid="ad6ebac3-9097-4105-8180-ded925d009eb">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field column="ScimTokenHash" columnsize="100" columntype="text" enabled="true" guid="2985f068-c5f8-4d5a-af18-51e28da3782e">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field column="ScimTokenCreated" columnprecision="7" columntype="datetime" enabled="true" guid="bf671116-1916-44d0-8bf3-4b4e73883e6d">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field allowempty="true" column="ScimTokenExpiresAt" columnprecision="7" columntype="datetime" enabled="true" guid="2c9554e7-697e-4ca4-ba1e-ba0674ceba65">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field allowempty="true" column="ScimTokenLastUsedAt" columnprecision="7" columntype="datetime" enabled="true" guid="10e9f675-f0b1-4a68-bea4-acdc62c73b12">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+      <field column="ScimTokenRevoked" columntype="boolean" enabled="true" guid="5ec40f6d-aa23-4532-ad02-cf622ed33712">
+        <properties>
+          <defaultvalue>false</defaultvalue>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+      </field>
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>c753c011-f0cb-45e3-8d0e-bf848e734211</ClassGUID>
+  <ClassHasUnmanagedDbSchema>False</ClassHasUnmanagedDbSchema>
+  <ClassName>KenticoLabs.ScimToken</ClassName>
+  <ClassResourceID>
+    <CodeName>CMS.Labs.ScimProvisioning</CodeName>
+    <GUID>dea92fdb-ee3b-47b3-848a-a3190f25f5f7</GUID>
+    <ObjectType>cms.resource</ObjectType>
+  </ClassResourceID>
+  <ClassTableName>KenticoLabs_ScimToken</ClassTableName>
+  <ClassType>Other</ClassType>
+</cms.class>

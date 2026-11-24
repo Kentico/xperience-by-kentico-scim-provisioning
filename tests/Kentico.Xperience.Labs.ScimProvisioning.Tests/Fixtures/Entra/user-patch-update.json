@@ -1,0 +1,35 @@
+{
+  "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+  "Operations": [
+    {
+      "op": "Replace",
+      "path": "displayName",
+      "value": "Babs Jensen"
+    },
+    {
+      "op": "Add",
+      "path": "emails[type eq \"work\"].value",
+      "value": "babs.jensen@example.com"
+    },
+    {
+      "op": "Replace",
+      "path": "name.givenName",
+      "value": "Babs"
+    },
+    {
+      "op": "Add",
+      "path": "title",
+      "value": "Content Editor"
+    },
+    {
+      "op": "Add",
+      "path": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department",
+      "value": "Marketing"
+    },
+    {
+      "op": "Replace",
+      "path": "externalId",
+      "value": "0a21f0f2-8d2a-4f8e-bf98-7363c4aed4ef"
+    }
+  ]
+}

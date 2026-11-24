@@ -59,6 +59,8 @@
       <field column="UserFailedLoginAttempts" guid="e6de69e5-3583-4927-91ee-f26dcf53f31d" enabled="" order="21" />
       <field column="UserLockoutEnd" guid="c37477fe-7208-4bd0-a89f-5306950b78ee" enabled="" order="22" />
       <field column="UserPreferredLanguage" guid="4d0bb35d-70d0-4f59-ad46-a64237982449" enabled="" order="23" />
+      <field column="UserScimExternalId" guid="1331e65d-9511-4b6d-b417-6d7ae46a9ecd" enabled="" order="24" />
+      <field column="UserScimManaged" guid="ffa3632e-5aa2-4382-833d-71fd8b629f25" enabled="" order="25" />
     </form>
   </FormDefinition>
   <FormDisplayName>Create</FormDisplayName>

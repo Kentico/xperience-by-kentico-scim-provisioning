@@ -63,6 +63,12 @@ function buildConfig(baseConfig, opts, argv) {
           exclude: [/node_modules/],
           loader: "babel-loader",
         },
+        // Plain stylesheets (design tokens and template layout), injected into the page by style-loader.
+        // Class names are prefixed "Scim" instead of CSS modules so e2e tests and tokens.css scoping stay readable.
+        {
+          test: /\.css$/,
+          use: ["style-loader", "css-loader"],
+        },
       ],
     },
     output: {

@@ -1,0 +1,14 @@
+{
+  "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+  "Operations": [
+    {
+      "op": "Add",
+      "value": {
+        "name.givenName": "Barbara",
+        "name.familyName": "Jensen-Smith",
+        "active": "True",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber": "701984"
+      }
+    }
+  ]
+}

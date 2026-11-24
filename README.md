@@ -4,7 +4,38 @@
 
 ## Description
 
-Provisions Xperience by Kentico administration users and roles from identity providers like Okta and Microsoft Entra through SCIM 2.0.
+Provisions Xperience by Kentico administration users and roles from identity providers like Okta and Microsoft Entra ID through SCIM 2.0. The identity provider creates, updates, disables, and deletes administration users as people join, change jobs, and leave, without waiting for them to sign in. Sign-in still goes through the administration's single sign-on (OIDC) or forms authentication.
+
+### Features
+
+- SCIM 2.0 `/Users` and `/Groups` endpoint (`/scim/v2`), with discovery documents, filtering, pagination, PUT, and PATCH
+- Accepts both Okta-style and Entra-style requests, including Entra's known PATCH quirks
+- Offboarding: deactivation disables the user and ends open administration sessions at the next security stamp check
+- Adopts accounts that already exist (for example, created by SSO sign-in) instead of creating duplicates
+- Maps identity provider groups to existing roles; a role granted by two groups stays until the user leaves both
+- Lifecycle only mode for applications that sync roles from sign-in claims
+- Bearer tokens created in the administration (shown once, hashed in the database), per-token rate limit, request log
+- Protects the last enabled Administrator
+
+Tested end to end against a local mock identity provider; not yet verified against real Okta or Entra tenants or Kentico SaaS. See [Limitations](./docs/Usage-Guide.md#limitations).
+
+## Screenshots
+
+The **SCIM Provisioning (Labs)** application under **Configuration** shows the endpoint to give the identity provider, manages its bearer tokens, maps identity provider groups to roles, and lists managed users and SCIM requests.
+
+![Overview with the SCIM base URL and counts](./images/screenshots/admin-scim-overview.png)
+
+![Token list with an active and a revoked token](./images/screenshots/admin-scim-tokens.png)
+
+![A new token, shown once](./images/screenshots/admin-scim-new-token.png)
+
+![Groups and the roles they grant](./images/screenshots/admin-scim-groups.png)
+
+![Users managed by the identity provider](./images/screenshots/admin-scim-managed-users.png)
+
+![Request log](./images/screenshots/admin-scim-activity.png)
+
+![Settings](./images/screenshots/admin-scim-settings.png)
 
 ## Requirements
 
@@ -19,13 +50,28 @@ Provisions Xperience by Kentico administration users and roles from identity pro
 - [ASP.NET Core 10.0](https://dotnet.microsoft.com/en-us/download)
 - [Xperience by Kentico](https://docs.kentico.com)
 
-## Package Installation
+## Quick Start
 
-Add the package to your application using the .NET CLI
+1. Install the package:
 
-```powershell
-dotnet add package Kentico.Xperience.Labs.ScimProvisioning.Admin
-```
+   ```powershell
+   dotnet add package Kentico.Xperience.Labs.ScimProvisioning.Admin
+   ```
+
+1. Register it in `Program.cs`:
+
+   ```csharp
+   using Kentico.Xperience.Labs.ScimProvisioning;
+
+   builder.Services.AddScimProvisioning(builder.Configuration);
+   // ...
+   app.UseKentico();
+   // ...
+   app.MapScimProvisioning();
+   ```
+
+1. In the administration, open **Configuration** → **SCIM Provisioning (Labs)**, copy the base URL from **Overview**, and create a token on **Tokens**.
+1. Enter both in your identity provider's SCIM provisioning settings (Okta: SCIM connector base URL and HTTP Header token; Entra: Tenant URL with `?aadOptscim062020` and Secret Token).
 
 ## Full Instructions
 
