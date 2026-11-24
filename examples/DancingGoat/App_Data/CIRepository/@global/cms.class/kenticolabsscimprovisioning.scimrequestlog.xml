@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.class>
+  <ClassDisplayName>SCIM request log</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="ScimRequestLogID" columntype="integer" enabled="true" guid="bd343caf-0986-46f2-9e9c-2e86cb9c20ec" isPK="true" />
+      <field column="ScimRequestLogTime" columnprecision="7" columntype="datetime" enabled="true" guid="f02cd852-ab18-4474-a67d-cb7eafda7a85" />
+      <field column="ScimRequestLogMethod" columnsize="10" columntype="text" enabled="true" guid="09d55c5d-2102-4d70-b9a9-304e754bfe90" />
+      <field column="ScimRequestLogPath" columnsize="450" columntype="text" enabled="true" guid="9e17b7fa-5919-4619-b4b2-e4cca2c9e3ab" />
+      <field column="ScimRequestLogStatus" columntype="integer" enabled="true" guid="dc1384a1-b4c0-4368-91c7-61047b2f858a" />
+      <field allowempty="true" column="ScimRequestLogResourceType" columnsize="20" columntype="text" enabled="true" guid="392bf79f-a82b-4a91-bd4e-1d4e185f889f" />
+      <field allowempty="true" column="ScimRequestLogResourceId" columnsize="100" columntype="text" enabled="true" guid="2427b461-fe0b-4152-a66b-bd0af163181e" />
+      <field column="ScimRequestLogOutcome" columnsize="450" columntype="text" enabled="true" guid="13871182-787a-4c73-ac68-37384fb7bdab" />
+      <field allowempty="true" column="ScimRequestLogTokenPrefix" columnsize="16" columntype="text" enabled="true" guid="dac7a8bd-1968-4482-ac0d-70ffddb3f109" />
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>72e670eb-36ba-4558-b11c-d7bb2dc111cd</ClassGUID>
+  <ClassHasUnmanagedDbSchema>False</ClassHasUnmanagedDbSchema>
+  <ClassName>KenticoLabsScimProvisioning.ScimRequestLog</ClassName>
+  <ClassResourceID>
+    <CodeName>CMS.Labs.ScimProvisioning</CodeName>
+    <GUID>dea92fdb-ee3b-47b3-848a-a3190f25f5f7</GUID>
+    <ObjectType>cms.resource</ObjectType>
+  </ClassResourceID>
+  <ClassTableName>KenticoLabsScimProvisioning_ScimRequestLog</ClassTableName>
+  <ClassType>Other</ClassType>
+</cms.class>

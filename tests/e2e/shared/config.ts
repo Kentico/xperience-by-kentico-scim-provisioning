@@ -48,3 +48,22 @@ export const webServerTimeoutMs = Number.parseInt(
   process.env.E2E_WEB_SERVER_TIMEOUT_MS ?? "180000",
   10,
 );
+
+// Mock identity provider (examples/MockIdp): sends Okta-style or Entra-style SCIM requests to
+// DancingGoat, driven through its control API (/api/*). Port fixed by its launch profile.
+export const mockIdpBaseUrl = (
+  process.env.MOCK_IDP_BASE_URL ?? "http://localhost:44231"
+).replace(/\/$/, "");
+
+const mockIdpPath = path.resolve(__dirname, "../../../examples/MockIdp");
+
+// --urls: CI sets ASPNETCORE_URLS for DancingGoat, which MockIdp would inherit otherwise
+export const mockIdpWebServerCommand =
+  process.env.MOCK_IDP_WEB_SERVER_COMMAND ??
+  `dotnet run --project "${mockIdpPath}" --no-launch-profile -- --urls ${mockIdpBaseUrl}`;
+
+// Mailpit (SMTP sink, localhost:1025 in Development and CI): its API reads the invitation emails the
+// administration sends, so tests can register a forms-authentication user.
+export const mailpitBaseUrl = (
+  process.env.MAILPIT_BASE_URL ?? "http://localhost:8025"
+).replace(/\/$/, "");

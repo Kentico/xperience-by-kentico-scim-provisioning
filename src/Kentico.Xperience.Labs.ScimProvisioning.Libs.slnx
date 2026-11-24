@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Kentico.Xperience.Labs.ScimProvisioning.Admin/Kentico.Xperience.Labs.ScimProvisioning.Admin.csproj" />
+  <Project Path="Kentico.Xperience.Labs.ScimProvisioning/Kentico.Xperience.Labs.ScimProvisioning.csproj" />
+</Solution>

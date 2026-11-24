@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.resource>
+  <ResourceDescription>
+    <![CDATA[Provisions administration users and roles from identity providers through SCIM 2.0.]]>
+  </ResourceDescription>
+  <ResourceDisplayName>Kentico Labs - SCIM Provisioning</ResourceDisplayName>
+  <ResourceGUID>dea92fdb-ee3b-47b3-848a-a3190f25f5f7</ResourceGUID>
+  <ResourceIsInDevelopment>False</ResourceIsInDevelopment>
+  <ResourceName>CMS.Labs.ScimProvisioning</ResourceName>
+</cms.resource>

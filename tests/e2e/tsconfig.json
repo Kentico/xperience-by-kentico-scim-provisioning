@@ -18,6 +18,7 @@
     "admin/**/*.ts",
     "live-site/**/*.ts",
     "screenshots/**/*.ts",
+    "scim/**/*.ts",
     "shared/**/*.ts"
   ],
   "exclude": ["node_modules", "playwright-report", "test-results"]

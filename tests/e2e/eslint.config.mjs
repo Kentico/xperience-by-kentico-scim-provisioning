@@ -53,7 +53,7 @@ export default defineConfig(
   },
   // Setup projects prepare state (sign-in) and assert nothing themselves
   {
-    files: ["**/*.setup.ts"],
+    files: ["**/*.setup.ts", "**/*.teardown.ts"],
     rules: {
       "playwright/expect-expect": "off",
     },

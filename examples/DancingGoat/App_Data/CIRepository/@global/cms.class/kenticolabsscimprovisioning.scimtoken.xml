@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.class>
+  <ClassCodeGenerationSettings>
+    <Data>
+      <DisplayNameColumn>ScimTokenName</DisplayNameColumn>
+      <GUIDColumn>ScimTokenGuid</GUIDColumn>
+    </Data>
+  </ClassCodeGenerationSettings>
+  <ClassDisplayName>SCIM token</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="ScimTokenID" columntype="integer" enabled="true" guid="4da12479-93a3-4093-85ef-9b28ef7787cc" isPK="true" />
+      <field column="ScimTokenGuid" columntype="guid" enabled="true" guid="3f848354-4eaa-434e-8377-186b802ee122" />
+      <field column="ScimTokenName" columnsize="200" columntype="text" enabled="true" guid="b652f31b-9c0f-4e8f-a6d8-6bcf96cffb83" />
+      <field column="ScimTokenPrefix" columnsize="16" columntype="text" enabled="true" guid="881886c9-cf9d-48ff-85c7-2f1799d6991c" />
+      <field column="ScimTokenHash" columnsize="100" columntype="text" enabled="true" guid="a1288b1b-80ee-4083-91ba-b8a68e3ff021" />
+      <field column="ScimTokenCreated" columnprecision="7" columntype="datetime" enabled="true" guid="d6c7e0e1-1078-41c0-b837-b13fec27d6e6" />
+      <field allowempty="true" column="ScimTokenExpiresAt" columnprecision="7" columntype="datetime" enabled="true" guid="172b4e00-df50-41a2-9acf-ca5f4cc5abbd" />
+      <field allowempty="true" column="ScimTokenLastUsedAt" columnprecision="7" columntype="datetime" enabled="true" guid="f2af66e4-9a46-429f-9628-9460efa6992e" />
+      <field column="ScimTokenRevoked" columntype="boolean" enabled="true" guid="43b408f2-386e-44a5-84bf-4357883426d5">
+        <properties>
+          <defaultvalue>false</defaultvalue>
+        </properties>
+      </field>
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>377ea6f4-8112-4971-b888-c6b316477538</ClassGUID>
+  <ClassHasUnmanagedDbSchema>False</ClassHasUnmanagedDbSchema>
+  <ClassName>KenticoLabsScimProvisioning.ScimToken</ClassName>
+  <ClassResourceID>
+    <CodeName>CMS.Labs.ScimProvisioning</CodeName>
+    <GUID>dea92fdb-ee3b-47b3-848a-a3190f25f5f7</GUID>
+    <ObjectType>cms.resource</ObjectType>
+  </ClassResourceID>
+  <ClassTableName>KenticoLabsScimProvisioning_ScimToken</ClassTableName>
+  <ClassType>Other</ClassType>
+</cms.class>

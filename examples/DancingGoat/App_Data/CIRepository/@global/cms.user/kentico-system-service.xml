@@ -10,4 +10,5 @@
   <UserIsPendingRegistration>False</UserIsPendingRegistration>
   <UserName>kentico-system-service</UserName>
   <UserPassword />
+  <UserScimManaged>False</UserScimManaged>
 </cms.user>

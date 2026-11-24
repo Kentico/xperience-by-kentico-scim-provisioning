@@ -26,6 +26,19 @@ var dancingGoat = builder.AddDotnetProject("dancinggoat", Path.Combine(repositor
         }
     });
 
+// Mock identity provider (Okta / Entra style SCIM client) that provisions into DancingGoat's SCIM endpoint.
+// Its page and control API: the "Mock IdP" link. Port fixed by its launch profile (44231) for e2e tests.
+builder.AddDotnetProject("mockidp", Path.Combine(repositoryRoot, "examples", "MockIdp", "MockIdp.csproj"))
+    .WithEnvironment("MockIdp__ScimBaseUrl", ReferenceExpression.Create($"{dancingGoat.GetEndpoint("http")}/scim/v2"))
+    .WithHttpHealthCheck("/health")
+    .WithUrls(context =>
+    {
+        if (context.Urls.FirstOrDefault(url => url.Endpoint?.EndpointName == "http") is { } page)
+        {
+            page.DisplayText = "Mock IdP";
+        }
+    });
+
 if (builder.Configuration.GetValue("Mail:UseExistingServer", true))
 {
     // Not started or stopped by Aspire: docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit
@@ -44,7 +57,7 @@ else
 
 if (!builder.Configuration.GetValue("Sql:UseExistingServer", true))
 {
-    const string databaseName = "xperience-by-kentico-repotemplate";
+    const string databaseName = "xperience-by-kentico-scim-provisioning";
 
     var sql = builder.AddSqlServer("sql")
         .WithDataVolume()
@@ -88,7 +101,6 @@ if (!builder.Configuration.GetValue("Sql:UseExistingServer", true))
         .WaitForCompletion(databaseInit);
 }
 
-// template:admin:start
 // Admin client webpack dev server (DancingGoat's Development settings use Proxy mode). Its port is
 // the Proxy entry's in DancingGoat's appsettings.Development.json (webpack.config.js devServer.port matches).
 var adminClientPort = new ConfigurationBuilder()
@@ -97,7 +109,7 @@ var adminClientPort = new ConfigurationBuilder()
     .GetSection("CMSAdminClientModuleSettings").GetChildren().Single()
     .GetValue<int>("Port");
 
-var adminClient = builder.AddJavaScriptApp("admin-client", Path.Combine(repositoryRoot, "src", "Kentico.Xperience.RepoTemplate.Admin", "Client"), "start")
+var adminClient = builder.AddJavaScriptApp("admin-client", Path.Combine(repositoryRoot, "src", "Kentico.Xperience.Labs.ScimProvisioning.Admin", "Client"), "start")
     .WithNpm(install: true)
     // webpack-dev-server owns the port, so no Aspire proxy
     .WithHttpEndpoint(port: adminClientPort, isProxied: false)
@@ -107,5 +119,4 @@ var adminClient = builder.AddJavaScriptApp("admin-client", Path.Combine(reposito
 // Admin pages that load the client bundle fail until the dev server serves it
 dancingGoat.WaitFor(adminClient);
 
-// template:admin:end
 builder.Build().Run();

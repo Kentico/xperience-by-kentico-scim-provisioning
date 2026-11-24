@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock IdP</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 1rem; max-width: 1200px; }
+    h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+    table { border-collapse: collapse; width: 100%; } td, th { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
+    form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin: .5rem 0; }
+    label { display: flex; flex-direction: column; font-size: 12px; }
+    button { margin: 1px; } code, pre { font-size: 12px; } pre { white-space: pre-wrap; margin: 0; max-height: 12rem; overflow: auto; }
+    .ok { color: #070; } .fail { color: #b00; }
+  </style>
+</head>
+<body>
+  <h1>Mock IdP</h1>
+  <p>Sends Okta-style or Entra-style SCIM requests. Control API: <code>/api/*</code> (see <code>Program.cs</code>).</p>
+
+  <h2>Config</h2>
+  <form id="config">
+    <label>SCIM base URL <input name="scimBaseUrl" size="45"></label>
+    <label>Token (blank = keep) <input name="token" size="30" autocomplete="off"></label>
+    <label>Profile <select name="profile"><option>okta</option><option>entra</option></select></label>
+    <label><span><input type="checkbox" name="aadOptscim062020"> aadOptscim062020</span></label>
+    <button>Save</button> <span id="tokenInfo"></span>
+  </form>
+  <button id="sync">Sync all</button> <button id="reset">Reset directory</button>
+  <div id="result"></div>
+
+  <h2>Users</h2>
+  <form id="newUser">
+    <label>userName <input name="userName" required></label>
+    <label>Given name <input name="givenName"></label>
+    <label>Family name <input name="familyName"></label>
+    <label>Email <input name="email"></label>
+    <label><span><input type="checkbox" name="assigned"> assign</span></label>
+    <button>Add user</button>
+  </form>
+  <table><thead><tr><th>userName</th><th>Name</th><th>Email</th><th>State</th><th>SCIM id</th><th></th></tr></thead><tbody id="users"></tbody></table>
+
+  <h2>Groups</h2>
+  <form id="newGroup">
+    <label>Display name <input name="displayName" required></label>
+    <button>Add group</button>
+  </form>
+  <table><thead><tr><th>Name</th><th>Members</th><th>State</th><th>SCIM id</th><th></th></tr></thead><tbody id="groups"></tbody></table>
+
+  <h2>SCIM log <button id="clearLog">Clear</button></h2>
+  <table><thead><tr><th>Time</th><th>Request</th><th>Status</th><th>Request body</th><th>Response body</th></tr></thead><tbody id="log"></tbody></table>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const json = (v) => (v == null ? "" : `<pre>${esc(JSON.stringify(v, null, 1))}</pre>`);
+    let users = [];
+
+    async function call(method, url, body) {
+      const response = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+      const data = response.status === 204 ? null : await response.json();
+      if (!response.ok) { $("result").innerHTML = `<p class="fail">${esc(data?.error ?? response.status)}</p>`; }
+      else if (data?.exchanges) {
+        $("result").innerHTML = `<p class="${data.ok ? "ok" : "fail"}">${data.exchanges.length} SCIM request(s): ${data.exchanges.map((e) => `${e.method} ${e.status}`).join(", ") || "none"}</p>`;
+      }
+      await load();
+      return data;
+    }
+
+    async function load() {
+      const [config, userList, groups, log] = await Promise.all(["/api/config", "/api/users", "/api/groups", "/api/log?take=30"].map((u) => fetch(u).then((r) => r.json())));
+      users = userList;
+      const form = $("config");
+      if (document.activeElement?.form !== form) {
+        form.scimBaseUrl.value = config.scimBaseUrl ?? "";
+        form.profile.value = config.profile;
+        form.aadOptscim062020.checked = config.aadOptscim062020;
+      }
+      $("tokenInfo").textContent = config.hasToken ? `token set ${config.tokenPreview ?? ""}` : "no token";
+
+      $("users").innerHTML = users.map((u) => `<tr><td>${esc(u.userName)}</td><td>${esc(u.givenName)} ${esc(u.familyName)}</td><td>${esc(u.email)}</td>
+        <td>${u.assigned ? "assigned" : "unassigned"}, ${u.active ? "active" : "inactive"}</td><td><code>${esc(u.scimId)}</code></td>
+        <td>${u.assigned ? btn("unassign", u.id) : btn("assign", u.id)}${u.active ? btn("deactivate", u.id) : btn("reactivate", u.id)}
+        <button data-edit="${u.id}">edit</button><button data-delete-user="${u.id}">delete</button></td></tr>`).join("");
+
+      const name = (id) => users.find((u) => u.id === id)?.userName ?? id;
+      const options = users.map((u) => `<option value="${u.id}">${esc(u.userName)}</option>`).join("");
+      $("groups").innerHTML = groups.map((g) => `<tr><td>${esc(g.displayName)}</td>
+        <td>${g.members.map((m) => `${esc(name(m))} <button data-remove-member="${g.id}|${m}">x</button>`).join("<br>")}
+          <br><select data-member-select="${g.id}">${options}</select><button data-add-member="${g.id}">add</button></td>
+        <td>${g.pushed ? "pushed" : "not pushed"}</td><td><code>${esc(g.scimId)}</code></td>
+        <td><button data-push="${g.id}">push</button><button data-rename="${g.id}">rename</button><button data-delete-group="${g.id}">delete</button></td></tr>`).join("");
+
+      $("log").innerHTML = log.map((e) => `<tr><td>${new Date(e.time).toLocaleTimeString()}</td><td><code>${esc(e.method)} ${esc(e.url)}</code></td>
+        <td class="${e.succeeded ? "ok" : "fail"}">${e.status || esc(e.error)}</td><td>${json(e.requestBody)}</td><td>${json(e.responseBody)}</td></tr>`).join("");
+    }
+
+    const btn = (action, id) => `<button data-user-action="${action}" data-id="${id}">${action}</button>`;
+    const formData = (form) => Object.fromEntries(new FormData(form));
+
+    $("config").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = e.target;
+      call("PUT", "/api/config", { scimBaseUrl: f.scimBaseUrl.value, token: f.token.value || null, profile: f.profile.value, aadOptscim062020: f.aadOptscim062020.checked });
+      f.token.value = "";
+    });
+    $("newUser").addEventListener("submit", (e) => {
+      e.preventDefault();
+      call("POST", "/api/users", { ...formData(e.target), assigned: e.target.assigned.checked });
+      e.target.reset();
+    });
+    $("newGroup").addEventListener("submit", (e) => {
+      e.preventDefault();
+      call("POST", "/api/groups", formData(e.target));
+      e.target.reset();
+    });
+    $("sync").onclick = () => call("POST", "/api/sync");
+    $("reset").onclick = () => confirm("Clear all users and groups?") && call("POST", "/api/reset");
+    $("clearLog").onclick = () => call("DELETE", "/api/log");
+
+    document.body.addEventListener("click", (e) => {
+      const d = e.target.dataset ?? {};
+      if (d.userAction) call("POST", `/api/users/${d.id}/${d.userAction}`);
+      else if (d.deleteUser) call("DELETE", `/api/users/${d.deleteUser}`);
+      else if (d.push) call("POST", `/api/groups/${d.push}/push`);
+      else if (d.deleteGroup) call("DELETE", `/api/groups/${d.deleteGroup}`);
+      else if (d.addMember) call("POST", `/api/groups/${d.addMember}/members/${document.querySelector(`[data-member-select="${d.addMember}"]`).value}`);
+      else if (d.removeMember) { const [g, u] = d.removeMember.split("|"); call("DELETE", `/api/groups/${g}/members/${u}`); }
+      else if (d.rename) { const name = prompt("New display name"); if (name) call("PUT", `/api/groups/${d.rename}`, { displayName: name }); }
+      else if (d.edit) {
+        const u = users.find((x) => x.id === d.edit);
+        const givenName = prompt("Given name", u.givenName ?? ""); if (givenName === null) return;
+        const familyName = prompt("Family name", u.familyName ?? ""); if (familyName === null) return;
+        const email = prompt("Email", u.email ?? ""); if (email === null) return;
+        call("PUT", `/api/users/${u.id}`, { givenName, familyName, email });
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>

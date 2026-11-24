@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Product>Xperience by Kentico Labs: SCIM Provisioning</Product>
+    <Title>$(Product)</Title>
+    <Description>Provisions Xperience by Kentico administration users and roles from identity providers like Okta and Microsoft Entra through SCIM 2.0.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="CMS.AssemblyDiscoverableAttribute"></AssemblyAttribute>
+    <InternalsVisibleTo Include="$(AssemblyName).Tests" />
+    <InternalsVisibleTo Include="$(AssemblyName).Admin" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Kentico.Xperience.WebApp" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,19 @@
+/* Input and copy button on one row, the button aligned with the input (not its label) */
+.ScimCopyField {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-s);
+}
+
+.ScimCopyField-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ScimCopyField-input input {
+  font-family: var(--font-family-mono);
+}
+
+.ScimCopyField-button {
+  flex: 0 0 auto;
+}

@@ -1,7 +1,5 @@
 # Contributing Setup
 
----This documents the steps a maintainer or developer would follow to work on the library in their development environment---
-
 ## Required Software
 
 The requirements to setup, develop, and build this project are listed below.
@@ -18,9 +16,7 @@ The exact .NET SDK version in `global.json`
 
 - [Node.js](https://nodejs.org/en/download) LTS or newer
 - [NVM for Windows](https://github.com/coreybutler/nvm-windows) or [NVM for macOS](https://github.com/nvm-sh/nvm) to manage multiple installed versions of Node.js
-<!-- template:admin:start -->
-- See `engines` in `src/Kentico.Xperience.RepoTemplate.Admin/Client/package.json` for specific version requirements
-<!-- template:admin:end -->
+- See `engines` in `src/Kentico.Xperience.Labs.ScimProvisioning.Admin/Client/package.json` for specific version requirements
 
 ### GitHub CLI
 
@@ -56,7 +52,7 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 ./scripts/Initialize-Database.ps1
 ```
 
-- Server, database (`xperience-by-kentico-repotemplate`), and SQL login come from `ConnectionStrings` in `examples/DancingGoat/appsettings.json`. The default targets a Docker SQL Server on `localhost,1433` with the `sa` login; for a locally installed SQL Server pass `-ServerName` (and `-Username ""` for Windows authentication).
+- Server, database (`xperience-by-kentico-scim-provisioning`), and SQL login come from `ConnectionStrings` in `examples/DancingGoat/appsettings.json`. The default targets a Docker SQL Server on `localhost,1433` with the `sa` login; for a locally installed SQL Server pass `-ServerName` (and `-Username ""` for Windows authentication).
 - The `administrator` account password is `Pass@12345`. It is the repository's password, chosen at repository setup: the CI repository commits its hash, and the e2e tests sign in with it.
 - Pass `-LicenseFile <path>` (or set `XPERIENCE_LICENSE_FILE`) to install your Xperience license. Without it, add the license when you first sign in to the administration.
 - `-Recreate` drops and recreates an existing database.
@@ -99,9 +95,70 @@ dotnet user-secrets set "Mail:UseExistingServer" false --project examples/AppHos
 
 The root `.mcp.json` registers the Aspire MCP server (`aspire agent mcp`), so AI agents can list resources, read logs, and restart them. `aspire agent init` can also install Aspire's agent skills; note that it adds Aspire telemetry hooks to your global agent settings unless `ASPIRE_CLI_TELEMETRY_OPTOUT=true` is set.
 
+### Mock identity provider
+
+`examples/MockIdp` stands in for Okta and Entra ID. It keeps its own directory of users and groups (`examples/MockIdp/App_Data/mockidp.json`, gitignored) and pushes every change to DancingGoat's SCIM endpoint the way the chosen vendor does, quirks included. `aspire run` starts it (dashboard link "Mock IdP"); on its own: `dotnet run --project examples/MockIdp` (port 44231).
+
+- Its page at <http://localhost:44231> shows the configuration, users, groups, and the SCIM request log, with buttons for each action. The e2e tests drive the same actions through its control API (`/api/*`, listed at the top of `examples/MockIdp/Program.cs`).
+- Configure it with the SCIM base URL (`http://localhost:44221/scim/v2`), a token created on the **Tokens** page of **SCIM Provisioning (Labs)**, and a profile: `okta`, or `entra` with or without the `aadOptscim062020` flag. Configuration is global: one run at a time.
+- DancingGoat's Development and CI settings allow SCIM over HTTP (`ScimProvisioning:RequireHttps` = `false`) and check the admin security stamp on every request (`AdminSecurityStampValidatorOptions:ValidationInterval` = `00:00:00`), so SCIM offboarding ends sessions at once.
+- `tests/scim-smoke` has PowerShell smoke scripts that check the database directly (`Invoke-ScimSmoke.ps1`, `Invoke-MockIdpSmoke.ps1`); see their help.
+
 ### End-to-end tests
 
-Playwright tests for the live site and the administration live in `tests/e2e`; they need a licensed database. See [`tests/e2e/README.md`](../tests/e2e/README.md).
+Playwright tests for the live site, the administration, and the SCIM lifecycle (MockIdp → DancingGoat) live in `tests/e2e`; they need a licensed database and Mailpit. See [`tests/e2e/README.md`](../tests/e2e/README.md).
+
+## Custom object types
+
+A library that stores data in custom [object types](https://docs.kentico.com/documentation/developers-and-admins/customization/object-types) ships their generated `*Info` classes. Sites that install it must not generate the same classes again: the copies would register the same object types a second time.
+
+The code generator (`--kxp-codegen --type Classes`) skips every class whose **module** code name starts with `CMS` (any case, no dot needed), unless `CMSDevelopmentMode` is `true`. So:
+
+- Put the library's classes in a module whose code name starts with `CMS.`. The library creates the module and classes in code (an installer that runs at startup).
+- Class code names do not affect this filter. Never start them with `CMS`.
+- A `CMS` module is a system module: read-only in the administration, and its classes are hidden outside development mode. Manage the data through the library's own UI or API.
+- Keep the module code name once released: the installer finds the existing module by it.
+
+### Names
+
+| Family | Module code name | Module display name | Class code names |
+| --- | --- | --- | --- |
+| Labs | `CMS.Labs.ScimProvisioning` | `Kentico Labs - SCIM Provisioning` | `KenticoLabsScimProvisioning.<Entity>` |
+
+The class code name sets the object type (the code name in lowercase) and the table (`KenticoLabsScimProvisioning_<Entity>`). One class namespace per library keeps `--include` exact.
+
+This library's classes: `KenticoLabsScimProvisioning.ScimGroup`, `.ScimGroupMember`, `.ScimToken`, `.ScimRequestLog`, `.ScimSettings` (Info classes `ScimGroupInfo` and so on, in `src/Kentico.Xperience.Labs.ScimProvisioning/Classes`). It also adds two columns to `CMS.User` (`UserScimExternalId`, `UserScimManaged`).
+
+### Change the library's classes
+
+`ScimSchemaDefinition` in `src/Kentico.Xperience.Labs.ScimProvisioning/Installation` is the source of the schema. `ScimModuleInstaller` creates the module, classes, columns, indexes, and the code generation columns it names, in DancingGoat and in customer databases alike. It only adds what is missing and never changes or drops existing columns.
+
+1. Change `ScimSchemaDefinition` (and the Info class properties it references by `nameof`).
+2. Start DancingGoat once: the installer applies the change, and CI auto-serialization writes the class files to `App_Data/CIRepository`.
+3. Regenerate the Info classes (below) and build.
+
+The management MCP cannot change classes of system modules. To remove or change an existing column, use the **Modules** application with DancingGoat started in development mode (`$env:CMSDevelopmentMode = 'true'` before `dotnet run` or `aspire run`).
+
+### Generate the library's classes
+
+Run DancingGoat's code generator in development mode, from `examples/DancingGoat`. Stop DancingGoat first: `dotnet run` builds it.
+
+```powershell
+$env:CMSDevelopmentMode = 'true'
+dotnet run -- --kxp-codegen --type Classes --include "KenticoLabsScimProvisioning.*" --namespace "Kentico.Xperience.Labs.ScimProvisioning" --location "../../src/Kentico.Xperience.Labs.ScimProvisioning/Classes/{name}" --skip-confirmation
+Remove-Item Env:CMSDevelopmentMode
+```
+
+- `--include`: required. Development mode turns off the filter for every system module, so without it the generator writes all Xperience system classes (about 150) to the library.
+- `--namespace`: required. The default C# namespace is the module code name (`CMS.Labs.ScimProvisioning`).
+- Set `CMSDevelopmentMode` only for this command (environment variable). Do not add it to `appsettings*.json`: DancingGoat should run like a site that installed the library.
+- Regenerating overwrites `*.generated.cs`. Put `TYPEINFO` changes in a partial class ([object type configuration](https://docs.kentico.com/documentation/developers-and-admins/customization/object-types/object-type-configuration#configure-object-types-in-a-partial-class)).
+
+In this repository, run `./scripts/Update-ScimInfoClasses.ps1` instead (`-NoBuild` while DancingGoat runs). It runs the command above and fixes two things in the output: in development mode the generator writes non-partial classes, so the script adds `partial` back (the `TYPEINFO` changes, such as CI off, live in the `*Info.cs` partial classes), and it writes LF line endings.
+
+### DancingGoat's own classes
+
+DancingGoat's content types, forms, and any object types it adds for itself are generated without development mode, into DancingGoat (see `examples/DancingGoat/AGENTS.md`), never into `src/`. Development mode does not change which content types or forms are generated. Object types for DancingGoat alone go in a module whose code name does not start with `CMS` (for example `DancingGoat.<Feature>`).
 
 ## Development Workflow
 
@@ -110,15 +167,13 @@ Playwright tests for the live site and the administration live in `tests/e2e`; t
    - `refactor/` - for restructuring of existing features
    - `fix/` - for bugfixes
 
-1. Run `dotnet format` against the `Kentico.Xperience.RepoTemplate` solution
+1. Run `dotnet format` against the `Kentico.Xperience.Labs.ScimProvisioning` solution
 
    > use `dotnet: format` VS Code task.
 
 1. If you changed TypeScript, run `npm run format`, `npm run lint`, and `npm run typecheck` in its folder (`npm run lint:fix` fixes what it can). CI fails on unformatted or failing code.
    - `tests/e2e`
-<!-- template:admin:start -->
-   - `src/Kentico.Xperience.RepoTemplate.Admin/Client` – or use the `npm: format - admin client` and `npm: lint - admin client` VS Code tasks
-<!-- template:admin:end -->
+   - `src/Kentico.Xperience.Labs.ScimProvisioning.Admin/Client` – or use the `npm: format - admin client` and `npm: lint - admin client` VS Code tasks
 
 1. Commit changes, with a commit message preferably following the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) convention.
 
@@ -156,8 +211,6 @@ Set once by a repository admin. Required for repositories in the Kentico organiz
 
 ## Releasing
 
----Keep the steps for how this repository publishes: Azure DevOps (Kentico and Labs) or GitHub Actions (Community). Delete the other list, and this whole section for an example repository.---
-
 The package version comes from `VersionPrefix` and `VersionSuffix` in `Directory.Build.props`. A release is that version, published from `main`.
 
 1. Set `VersionPrefix` to the new version. For a pre-release, set `VersionSuffix` to `prerelease-1` and raise the number for each further pre-release of the same version.
@@ -170,8 +223,3 @@ Publish pipeline, Kentico and Labs (Azure DevOps):
 
 1. Run the `.azuredevops/pipelines/build-and-release.yml` pipeline for `main`. It builds, signs, packs, and after approval pushes the packages to nuget.org.
 1. After a successful full release, create the GitHub release and tag `v<version>` on the released commit, with generated release notes.
-
-Publish pipeline, Community (GitHub Actions):
-
-1. Run the **Publish: NuGet** workflow for `main` (**Actions** > **Publish: NuGet** > **Run workflow**, or `gh workflow run publish.yml --ref main`). It builds, tests, packs, and pushes the packages to nuget.org, then creates the GitHub release and tag `v<version>` with generated release notes. A version with a suffix becomes a GitHub pre-release.
-1. A version that is already on nuget.org fails the push: raise the version instead of rerunning.

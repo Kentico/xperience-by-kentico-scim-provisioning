@@ -1,0 +1,25 @@
+{
+  "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+  "id": "23a35c27-23d3-4c03-b4c5-6443c09e7173",
+  "userName": "john.doe@example.com",
+  "name": {
+    "givenName": "John",
+    "familyName": "Doe"
+  },
+  "emails": [
+    {
+      "primary": true,
+      "value": "john.doe@example.com",
+      "type": "work"
+    }
+  ],
+  "displayName": "John Doe",
+  "locale": "en-US",
+  "externalId": "00ujl29u0le5T6Aj10h7",
+  "groups": [],
+  "password": "1mz050nq",
+  "active": false,
+  "meta": {
+    "resourceType": "User"
+  }
+}

@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.class>
+  <ClassDisplayName>SCIM group member</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="ScimGroupMemberID" columntype="integer" enabled="true" guid="c5f7fd26-9d20-4df8-88eb-9c07531449d1" isPK="true" />
+      <field column="ScimGroupMemberGroupID" columntype="integer" enabled="true" guid="c71a18ef-8c7f-4bd2-848b-de66789154a7" refobjtype="kenticolabsscimprovisioning.scimgroup" reftype="Required" />
+      <field column="ScimGroupMemberUserID" columntype="integer" enabled="true" guid="91d2c000-5dd2-433a-9e4b-9d73afd462ea" refobjtype="cms.user" reftype="Required" />
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>3c7934bd-989d-49f9-af1b-b64cfed54ac6</ClassGUID>
+  <ClassHasUnmanagedDbSchema>False</ClassHasUnmanagedDbSchema>
+  <ClassName>KenticoLabsScimProvisioning.ScimGroupMember</ClassName>
+  <ClassResourceID>
+    <CodeName>CMS.Labs.ScimProvisioning</CodeName>
+    <GUID>dea92fdb-ee3b-47b3-848a-a3190f25f5f7</GUID>
+    <ObjectType>cms.resource</ObjectType>
+  </ClassResourceID>
+  <ClassTableName>KenticoLabsScimProvisioning_ScimGroupMember</ClassTableName>
+  <ClassType>Other</ClassType>
+</cms.class>
