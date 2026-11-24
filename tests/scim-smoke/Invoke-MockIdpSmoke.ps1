@@ -119,7 +119,7 @@ try {
             # Entra pushes the group, then adds members with PATCH
             Write-Host '  (no member PATCH on push)'
         }
-        $mappedRole = (Invoke-Db "SELECT ScimGroupRoleID FROM KenticoLabs_ScimGroup WHERE ScimGroupGuid = '$groupId'").ScimGroupRoleID
+        $mappedRole = (Invoke-Db "SELECT ScimGroupRoleID FROM KenticoLabsScimProvisioning_ScimGroup WHERE ScimGroupGuid = '$groupId'").ScimGroupRoleID
         Assert-That 'DB: pushed group mapped to role' ($mappedRole -is [int] -and $mappedRole -gt 0)
 
         $r = Invoke-Idp POST "/api/groups/$($group.id)/members/$($alice.id)"
@@ -134,7 +134,7 @@ try {
 
         $r = Invoke-Idp PUT "/api/groups/$($group.id)" @{ displayName = "Renamed $suffix" }
         Assert-Action 'rename group' $r
-        $roleAfter = (Invoke-Db "SELECT ScimGroupRoleID, ScimGroupDisplayName FROM KenticoLabs_ScimGroup WHERE ScimGroupGuid = '$groupId'")
+        $roleAfter = (Invoke-Db "SELECT ScimGroupRoleID, ScimGroupDisplayName FROM KenticoLabsScimProvisioning_ScimGroup WHERE ScimGroupGuid = '$groupId'")
         Assert-That 'DB: rename kept mapping' ($roleAfter.ScimGroupRoleID -eq $mappedRole -and $roleAfter.ScimGroupDisplayName -eq "Renamed $suffix")
 
         $r = Invoke-Idp POST '/api/sync'

@@ -1,6 +1,5 @@
 using CMS.DataEngine;
 
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
 using Kentico.Xperience.Labs.ScimProvisioning.Settings;
 
 using Microsoft.Extensions.Logging;

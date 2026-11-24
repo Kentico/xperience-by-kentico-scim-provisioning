@@ -6,7 +6,6 @@ using CMS.DataEngine;
 using Kentico.Xperience.Admin.Base;
 using Kentico.Xperience.Labs.ScimProvisioning.Admin.UIPages;
 using Kentico.Xperience.Labs.ScimProvisioning.Auth;
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
 
 [assembly: UIPage(
     parentType: typeof(ScimProvisioningApplication),

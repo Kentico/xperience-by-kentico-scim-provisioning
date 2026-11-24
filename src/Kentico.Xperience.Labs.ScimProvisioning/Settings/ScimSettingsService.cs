@@ -1,7 +1,5 @@
 using CMS.DataEngine;
 
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
-
 using Microsoft.Extensions.Options;
 
 namespace Kentico.Xperience.Labs.ScimProvisioning.Settings;

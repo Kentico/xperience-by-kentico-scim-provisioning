@@ -1,8 +1,6 @@
 using CMS.DataEngine;
 using CMS.Membership;
 
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
-
 namespace Kentico.Xperience.Labs.ScimProvisioning.Installation;
 
 /// <summary>
@@ -18,16 +16,28 @@ internal sealed record ScimFieldDefinition(
     ObjectDependencyEnum ReferenceType = ObjectDependencyEnum.NotRequired);
 
 /// <summary>
-/// One module class: code name, display name, primary key column, other columns.
+/// Code generation columns of a class, for classes whose columns the generator would infer wrongly from their names.
+/// <c>null</c> means no such column.
 /// </summary>
-internal sealed record ScimClassDefinition(string ClassName, string DisplayName, string PrimaryKey, IReadOnlyList<ScimFieldDefinition> Fields)
+internal sealed record ScimCodeGenerationColumns(string? CodeNameColumn, string? DisplayNameColumn, string? GuidColumn);
+
+/// <summary>
+/// One module class: code name, display name, primary key column, other columns, and optional code generation columns.
+/// </summary>
+internal sealed record ScimClassDefinition(
+    string ClassName,
+    string DisplayName,
+    string PrimaryKey,
+    IReadOnlyList<ScimFieldDefinition> Fields,
+    ScimCodeGenerationColumns? CodeGeneration = null)
 {
     public string TableName => ClassName.Replace('.', '_');
 }
 
 /// <summary>
-/// The schema of the SCIM module (implementation spec 3, step 2). The DancingGoat database got it through the
-/// Xperience management MCP; <see cref="ScimModuleInstaller"/> creates whatever is missing in other databases.
+/// The schema of the SCIM module. <see cref="ScimModuleInstaller"/> creates whatever is missing at startup, in
+/// DancingGoat and in customer databases alike. Class code names come from the generated Info classes
+/// (<c>KenticoLabsScimProvisioning.&lt;Entity&gt;</c>, see <see cref="ScimModuleNames.ClassNamespace"/>).
 /// </summary>
 internal static class ScimSchemaDefinition
 {
@@ -66,7 +76,12 @@ internal static class ScimSchemaDefinition
             new(nameof(ScimTokenInfo.ScimTokenExpiresAt), FieldDataType.DateTime, AllowEmpty: true),
             new(nameof(ScimTokenInfo.ScimTokenLastUsedAt), FieldDataType.DateTime, AllowEmpty: true),
             new(nameof(ScimTokenInfo.ScimTokenRevoked), FieldDataType.Boolean, AllowEmpty: false, DefaultValue: "false"),
-        ]);
+        ],
+        // A free-text name, not a code name: without this the generator makes ScimTokenName the code name column
+        new ScimCodeGenerationColumns(
+            CodeNameColumn: null,
+            DisplayNameColumn: nameof(ScimTokenInfo.ScimTokenName),
+            GuidColumn: nameof(ScimTokenInfo.ScimTokenGuid)));
 
     public static ScimClassDefinition RequestLog { get; } = new(
         ScimRequestLogInfo.TYPEINFO.ObjectClassName,
@@ -111,14 +126,14 @@ internal static class ScimSchemaDefinition
     ];
 
     /// <summary>
-    /// Indexes the management MCP cannot create: name, table, columns, unique.
+    /// Indexes the class definitions cannot express: name, table, columns, unique.
     /// </summary>
     public static IReadOnlyList<(string Name, string Table, string Columns, bool Unique)> Indexes { get; } =
     [
-        ("IX_KenticoLabs_ScimGroup_ScimGroupGuid", Group.TableName, "[ScimGroupGuid]", true),
-        ("IX_KenticoLabs_ScimGroupMember_GroupID_UserID", GroupMember.TableName, "[ScimGroupMemberGroupID], [ScimGroupMemberUserID]", true),
-        ("IX_KenticoLabs_ScimGroupMember_UserID", GroupMember.TableName, "[ScimGroupMemberUserID]", false),
-        ("IX_KenticoLabs_ScimToken_ScimTokenPrefix", Token.TableName, "[ScimTokenPrefix]", false),
-        ("IX_KenticoLabs_ScimRequestLog_ScimRequestLogTime", RequestLog.TableName, "[ScimRequestLogTime]", false),
+        ($"IX_{Group.TableName}_ScimGroupGuid", Group.TableName, "[ScimGroupGuid]", true),
+        ($"IX_{GroupMember.TableName}_GroupID_UserID", GroupMember.TableName, "[ScimGroupMemberGroupID], [ScimGroupMemberUserID]", true),
+        ($"IX_{GroupMember.TableName}_UserID", GroupMember.TableName, "[ScimGroupMemberUserID]", false),
+        ($"IX_{Token.TableName}_ScimTokenPrefix", Token.TableName, "[ScimTokenPrefix]", false),
+        ($"IX_{RequestLog.TableName}_ScimRequestLogTime", RequestLog.TableName, "[ScimRequestLogTime]", false),
     ];
 }

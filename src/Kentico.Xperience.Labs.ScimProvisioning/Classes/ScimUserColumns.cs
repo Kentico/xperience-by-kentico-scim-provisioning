@@ -1,4 +1,4 @@
-namespace Kentico.Xperience.Labs.ScimProvisioning.Data;
+namespace Kentico.Xperience.Labs.ScimProvisioning;
 
 /// <summary>
 /// Custom <c>CMS_User</c> columns added by the SCIM module.

@@ -9,7 +9,6 @@ using Kentico.Xperience.Admin.Base.FormAnnotations;
 using Kentico.Xperience.Admin.Base.Forms;
 using Kentico.Xperience.Admin.Base.Forms.Internal;
 using Kentico.Xperience.Labs.ScimProvisioning.Admin.UIPages;
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
 using Kentico.Xperience.Labs.ScimProvisioning.Protocol;
 using Kentico.Xperience.Labs.ScimProvisioning.Provisioning;
 using Kentico.Xperience.Labs.ScimProvisioning.Settings;

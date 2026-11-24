@@ -1,8 +1,6 @@
 using CMS.DataEngine;
 using CMS.Membership;
 
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
-
 namespace Kentico.Xperience.Labs.ScimProvisioning.Provisioning;
 
 /// <summary>

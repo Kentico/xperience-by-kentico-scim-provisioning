@@ -5,7 +5,6 @@ using CMS.DataEngine;
 using CMS.Helpers;
 using CMS.Membership;
 
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
 using Kentico.Xperience.Labs.ScimProvisioning.Protocol;
 using Kentico.Xperience.Labs.ScimProvisioning.Protocol.Filtering;
 using Kentico.Xperience.Labs.ScimProvisioning.Protocol.Resources;

@@ -11,5 +11,5 @@ internal static class ScimPermissions
     /// Create and revoke SCIM tokens. Separate from Update because a token lets an identity provider create
     /// administration users.
     /// </summary>
-    public const string MANAGE_TOKENS = "KenticoLabs.ScimProvisioning.ManageTokens";
+    public const string MANAGE_TOKENS = "KenticoLabsScimProvisioning.ManageTokens";
 }

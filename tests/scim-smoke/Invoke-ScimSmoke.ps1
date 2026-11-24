@@ -194,8 +194,8 @@ try {
     $created.Groups.Add($unmappedId)
     Assert-That 'unmapped group returns member' (@($r.Json.members).Count -eq 1 -and $r.Json.members[0].value -eq $userId)
     if ($useDatabase) {
-        $mappedRole = (Invoke-Db "SELECT ScimGroupRoleID FROM KenticoLabs_ScimGroup WHERE ScimGroupGuid = '$mappedId'").ScimGroupRoleID
-        $unmappedRole = (Invoke-Db "SELECT ScimGroupRoleID FROM KenticoLabs_ScimGroup WHERE ScimGroupGuid = '$unmappedId'").ScimGroupRoleID
+        $mappedRole = (Invoke-Db "SELECT ScimGroupRoleID FROM KenticoLabsScimProvisioning_ScimGroup WHERE ScimGroupGuid = '$mappedId'").ScimGroupRoleID
+        $unmappedRole = (Invoke-Db "SELECT ScimGroupRoleID FROM KenticoLabsScimProvisioning_ScimGroup WHERE ScimGroupGuid = '$unmappedId'").ScimGroupRoleID
         Assert-That 'DB: group with role code name is mapped' ($mappedRole -is [int] -and $mappedRole -gt 0)
         Assert-That 'DB: other group is unmapped' ($unmappedRole -is [DBNull] -or $unmappedRole -eq 0)
         Assert-That 'DB: unmapped membership grants no role' (-not (Test-DbUserRole $userId $RoleName))
@@ -217,7 +217,7 @@ try {
     $r = Invoke-Scim PATCH "/Groups/$mappedId" (New-PatchOp @(@{ op = 'Replace'; path = 'displayName'; value = "Renamed $suffix" }))
     Assert-Status 'rename group 200' $r 200
     if ($useDatabase) {
-        $roleAfter = (Invoke-Db "SELECT ScimGroupRoleID FROM KenticoLabs_ScimGroup WHERE ScimGroupGuid = '$mappedId'").ScimGroupRoleID
+        $roleAfter = (Invoke-Db "SELECT ScimGroupRoleID FROM KenticoLabsScimProvisioning_ScimGroup WHERE ScimGroupGuid = '$mappedId'").ScimGroupRoleID
         Assert-That 'DB: rename keeps role mapping' ($roleAfter -eq $mappedRole)
     }
     $r = Invoke-Scim PUT "/Groups/$mappedId" @{ schemas = @('urn:ietf:params:scim:schemas:core:2.0:Group'); id = $mappedId; displayName = "Renamed $suffix"; members = @(@{ value = $userId }) }

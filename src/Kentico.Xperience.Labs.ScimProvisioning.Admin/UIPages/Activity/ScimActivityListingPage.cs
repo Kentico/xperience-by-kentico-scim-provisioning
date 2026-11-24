@@ -7,7 +7,6 @@ using Kentico.Xperience.Admin.Base;
 using Kentico.Xperience.Admin.Base.Filters;
 using Kentico.Xperience.Admin.Base.FormAnnotations;
 using Kentico.Xperience.Labs.ScimProvisioning.Admin.UIPages;
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
 using Kentico.Xperience.Labs.ScimProvisioning.Settings;
 
 [assembly: UIPage(

@@ -6,11 +6,11 @@ using System.Linq;
 using CMS;
 using CMS.DataEngine;
 using CMS.Helpers;
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
+using Kentico.Xperience.Labs.ScimProvisioning;
 
 [assembly: RegisterObjectType(typeof(ScimGroupInfo), ScimGroupInfo.OBJECT_TYPE)]
 
-namespace Kentico.Xperience.Labs.ScimProvisioning.Data
+namespace Kentico.Xperience.Labs.ScimProvisioning
 {
     /// <summary>
     /// Data container class for <see cref="ScimGroupInfo"/>.
@@ -20,13 +20,13 @@ namespace Kentico.Xperience.Labs.ScimProvisioning.Data
         /// <summary>
         /// Object type.
         /// </summary>
-        public const string OBJECT_TYPE = "kenticolabs.scimgroup";
+        public const string OBJECT_TYPE = "kenticolabsscimprovisioning.scimgroup";
 
 
         /// <summary>
         /// Type information.
         /// </summary>
-        public static readonly ObjectTypeInfo TYPEINFO = new ObjectTypeInfo(typeof(IInfoProvider<ScimGroupInfo>), OBJECT_TYPE, "KenticoLabs.ScimGroup", "ScimGroupID", "ScimGroupLastModified", "ScimGroupGuid", null, "ScimGroupDisplayName", null, null, null)
+        public static readonly ObjectTypeInfo TYPEINFO = new ObjectTypeInfo(typeof(IInfoProvider<ScimGroupInfo>), OBJECT_TYPE, "KenticoLabsScimProvisioning.ScimGroup", "ScimGroupID", "ScimGroupLastModified", "ScimGroupGuid", null, "ScimGroupDisplayName", null, null, null)
         {
             TouchCacheDependencies = true,
             DependsOn = new List<ObjectDependency>()

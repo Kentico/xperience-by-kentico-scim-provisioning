@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.class>
+  <ClassDisplayName>SCIM settings</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="ScimSettingsID" columntype="integer" enabled="true" guid="5abae7f5-4bee-4ed8-9d75-da8e7acfb821" isPK="true" />
+      <field column="ScimSettingsMode" columnsize="30" columntype="text" enabled="true" guid="79e7a491-f8ec-4665-923d-c7a96f50017c" />
+      <field column="ScimSettingsAllowAdministratorRoleMapping" columntype="boolean" enabled="true" guid="f547404f-a590-4b9d-842c-ed7c33602f86">
+        <properties>
+          <defaultvalue>false</defaultvalue>
+        </properties>
+      </field>
+      <field allowempty="true" column="ScimSettingsAdoptionExclusions" columntype="longtext" enabled="true" guid="d01e004c-8691-42de-ba14-8d9d93c96d31" />
+      <field column="ScimSettingsLogRetentionDays" columntype="integer" enabled="true" guid="a6b3f261-3fc8-43c8-9303-98c42b2dc791">
+        <properties>
+          <defaultvalue>30</defaultvalue>
+        </properties>
+      </field>
+      <field column="ScimSettingsRateLimitPerMinute" columntype="integer" enabled="true" guid="61ccecbc-3360-43e3-b93f-6ecaa50663bc">
+        <properties>
+          <defaultvalue>600</defaultvalue>
+        </properties>
+      </field>
+      <field column="ScimSettingsLastModified" columnprecision="7" columntype="datetime" enabled="true" guid="66940007-e5bf-4938-a44c-c59414a8f435" />
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>929fde10-d4ed-446a-a72a-25d32ef94103</ClassGUID>
+  <ClassHasUnmanagedDbSchema>False</ClassHasUnmanagedDbSchema>
+  <ClassName>KenticoLabsScimProvisioning.ScimSettings</ClassName>
+  <ClassResourceID>
+    <CodeName>CMS.Labs.ScimProvisioning</CodeName>
+    <GUID>dea92fdb-ee3b-47b3-848a-a3190f25f5f7</GUID>
+    <ObjectType>cms.resource</ObjectType>
+  </ClassResourceID>
+  <ClassTableName>KenticoLabsScimProvisioning_ScimSettings</ClassTableName>
+  <ClassType>Other</ClassType>
+</cms.class>

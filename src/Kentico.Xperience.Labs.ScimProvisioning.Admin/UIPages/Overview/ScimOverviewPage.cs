@@ -6,7 +6,6 @@ using CMS.Membership;
 using Kentico.Xperience.Admin.Base;
 using Kentico.Xperience.Labs.ScimProvisioning.Admin.UIPages;
 using Kentico.Xperience.Labs.ScimProvisioning.Auth;
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
 using Kentico.Xperience.Labs.ScimProvisioning.Endpoints;
 using Kentico.Xperience.Labs.ScimProvisioning.Settings;
 

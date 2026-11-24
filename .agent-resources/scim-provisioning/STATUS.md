@@ -10,6 +10,7 @@ Last updated: 2026-11-24
 | 4 Admin UI | `implementation-spec-4.md` | done (agent report): 6 pages, permissions View/Update/Manage tokens, `npm run test:admin` 6/6, screenshots `images/screenshots/admin-scim-*.png`. Deviations in spec 4 `## Results` |
 | 5 SCIM e2e + docs | `implementation-spec-5.md` | done (agent report): `npm test` 25/25 (scim 15), scenario 12 proven (role removal needs the stamp write + zero interval; disabled users signed out by Xperience anyway), no src fixes, docs written |
 | 6 System-module naming + codegen path | `implementation-spec-6.md` | done (agent report): module `CMS.Labs.ScimProvisioning` (classes/tables unchanged), installer renames old module, DancingGoat dev mode on, `scripts/Update-ScimInfoClasses.ps1` output identical to committed classes; 287 unit tests; `npm test` 25/25 with dev mode on and off; smoke 65 + MockIdp 64/32. Deviations in spec 6 `## Results` |
+| 7 Template v1.1.2 custom object types | `implementation-spec-7.md` | done (orchestrator): classes `KenticoLabsScimProvisioning.Scim*`, display name `Kentico Labs - SCIM Provisioning`, `Classes/` + root namespace, installer is schema source (incl. codegen columns), dev mode env-var only, legacy rename removed, permission renamed; build, 287 unit tests, format, `npm test` 25/25 (dev mode off). Smoke scripts not run |
 
 ## Final validation (orchestrator, 2026-11-24)
 
@@ -23,7 +24,7 @@ Last updated: 2026-11-24
 
 - Profile/config global in MockIdp → profile variants run serially.
 
-## Slice 6 deviations (accepted pending review)
+## Slice 6 deviations (accepted pending review; slice 7 superseded the dev-mode setting, permission name, and schema workflow)
 
 - No per-class code generation path exists in Xperience 31.10 (generator `--location` only; per-class `NameSpace` is not settable via MCP or admin, and the admin Code tab drops it on save). Path and namespace come from `scripts/Update-ScimInfoClasses.ps1`.
 - Codegen in dev mode writes non-partial classes; the script restores `partial`.
@@ -50,6 +51,8 @@ Last updated: 2026-11-24
 
 ## Open checks
 
+- `tests/scim-smoke` after slice 7 renames: not run (table names updated only).
+- Template gap: dev-mode codegen writes non-partial classes, conflicting with the template's partial-class advice; the script restores `partial`. Report to the template.
 - Real Okta and Entra tenants, vendor validators: out of scope for the first implementation.
 - Kentico SaaS: not verified.
 - SSO (OIDC) sign-in attaching to a SCIM-created user (`UserIsExternal`): not verified (no IdP).

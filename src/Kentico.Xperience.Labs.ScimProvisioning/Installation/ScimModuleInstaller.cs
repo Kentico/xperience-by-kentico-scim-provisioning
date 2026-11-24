@@ -3,8 +3,6 @@ using CMS.FormEngine;
 using CMS.Membership;
 using CMS.Modules;
 
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
-
 using Microsoft.Extensions.Logging;
 
 namespace Kentico.Xperience.Labs.ScimProvisioning.Installation;
@@ -48,16 +46,6 @@ internal sealed partial class ScimModuleInstaller(IInfoProvider<ResourceInfo> re
             return resource;
         }
 
-        // Pre-release builds used a code name without the CMS prefix: rename instead of adding a second module
-        resource = resourceProvider.Get(ScimModuleNames.LegacyModuleName);
-        if (resource is not null)
-        {
-            resource.ResourceName = ScimModuleNames.ModuleName;
-            resourceProvider.Set(resource);
-            LogRenamed(logger, ScimModuleNames.LegacyModuleName, ScimModuleNames.ModuleName);
-            return resource;
-        }
-
         resource = new ResourceInfo
         {
             ResourceName = ScimModuleNames.ModuleName,
@@ -76,6 +64,12 @@ internal sealed partial class ScimModuleInstaller(IInfoProvider<ResourceInfo> re
         if (dataClass is not null)
         {
             EnsureFields(dataClass, definition.Fields);
+            if (ApplyCodeGenerationSettings(dataClass, definition))
+            {
+                DataClassInfoProvider.ProviderObject.Set(dataClass);
+                LogUpdatedCodeGeneration(logger, definition.ClassName);
+            }
+
             return;
         }
 
@@ -93,10 +87,38 @@ internal sealed partial class ScimModuleInstaller(IInfoProvider<ResourceInfo> re
         dataClass.ClassResourceID = resource.ResourceID;
         dataClass.ClassType = ClassType.OTHER;
         dataClass.ClassFormDefinition = form.GetXmlDefinition();
+        ApplyCodeGenerationSettings(dataClass, definition);
 
         // Saving a class creates its table from the form definition
         DataClassInfoProvider.ProviderObject.Set(dataClass);
         LogCreated(logger, "class", definition.ClassName);
+    }
+
+    // Sets the code generation columns the definition names; returns whether anything changed. The generator reads
+    // them; without them it infers columns from their names (ScimTokenName would become a code name).
+    private static bool ApplyCodeGenerationSettings(DataClassInfo dataClass, ScimClassDefinition definition)
+    {
+        if (definition.CodeGeneration is not { } wanted)
+        {
+            return false;
+        }
+
+        var settings = dataClass.ClassCodeGenerationSettingsInfo ?? new ClassCodeGenerationSettings();
+        if (Same(settings.CodeNameColumn, wanted.CodeNameColumn)
+            && Same(settings.DisplayNameColumn, wanted.DisplayNameColumn)
+            && Same(settings.GuidColumn, wanted.GuidColumn))
+        {
+            return false;
+        }
+
+        settings.CodeNameColumn = wanted.CodeNameColumn;
+        settings.DisplayNameColumn = wanted.DisplayNameColumn;
+        settings.GuidColumn = wanted.GuidColumn;
+        dataClass.ClassCodeGenerationSettingsInfo = settings;
+        return true;
+
+        static bool Same(string? current, string? expected) =>
+            string.Equals(current ?? string.Empty, expected ?? string.Empty, StringComparison.OrdinalIgnoreCase);
     }
 
     private void EnsureFields(DataClassInfo dataClass, IReadOnlyList<ScimFieldDefinition> fields)
@@ -176,6 +198,6 @@ internal sealed partial class ScimModuleInstaller(IInfoProvider<ResourceInfo> re
     [LoggerMessage(Level = LogLevel.Information, Message = "SCIM Provisioning installer created {Kind} {Name}.")]
     private static partial void LogCreated(ILogger logger, string kind, string name);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "SCIM Provisioning installer renamed module {OldName} to {NewName}.")]
-    private static partial void LogRenamed(ILogger logger, string oldName, string newName);
+    [LoggerMessage(Level = LogLevel.Information, Message = "SCIM Provisioning installer updated the code generation settings of class {Name}.")]
+    private static partial void LogUpdatedCodeGeneration(ILogger logger, string name);
 }

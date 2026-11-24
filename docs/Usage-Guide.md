@@ -35,7 +35,7 @@ app.MapScimProvisioning();
 
 - `MapScimProvisioning()` maps the endpoint under `/scim/v2`. Call it after `app.UseKentico()`.
 - The SCIM routes use their own bearer token scheme. They do not change the default authentication scheme, the admin cookie, or antiforgery, and need no `UseRateLimiter()`.
-- On first start the library creates its database objects: the "SCIM Provisioning (Labs)" module (code name `CMS.Labs.ScimProvisioning`, see [Module classes in the administration](#module-classes-in-the-administration)), five tables (`KenticoLabs_ScimGroup`, `KenticoLabs_ScimGroupMember`, `KenticoLabs_ScimToken`, `KenticoLabs_ScimRequestLog`, `KenticoLabs_ScimSettings`), and two custom columns on the user class (`UserScimExternalId`, `UserScimManaged`). It creates only what is missing and keeps your own custom user fields.
+- On first start the library creates its database objects: the "Kentico Labs - SCIM Provisioning" module (code name `CMS.Labs.ScimProvisioning`, see [Module classes in the administration](#module-classes-in-the-administration)), five classes (`KenticoLabsScimProvisioning.*`) with their tables (`KenticoLabsScimProvisioning_ScimGroup`, `KenticoLabsScimProvisioning_ScimGroupMember`, `KenticoLabsScimProvisioning_ScimToken`, `KenticoLabsScimProvisioning_ScimRequestLog`, `KenticoLabsScimProvisioning_ScimSettings`), and two custom columns on the user class (`UserScimExternalId`, `UserScimManaged`). It creates only what is missing and keeps your own custom user fields.
 
 ## Configuration
 
@@ -80,11 +80,9 @@ Pages:
 
 ### Module classes in the administration
 
-The library's module, **SCIM Provisioning (Labs)**, uses the code name `CMS.Labs.ScimProvisioning`. The `CMS` prefix keeps Xperience's code generator (`--kxp-codegen`) from generating C# classes in your project that duplicate the Info classes the package already ships.
+The library's module, **Kentico Labs - SCIM Provisioning**, uses the code name `CMS.Labs.ScimProvisioning`. The `CMS` prefix keeps Xperience's code generator (`--kxp-codegen`) from generating C# classes in your project that duplicate the Info classes the package already ships.
 
 Xperience therefore treats it as a default system module: in the **Modules** application its settings are read-only, and its **Classes** tab hides the library's classes outside development mode (`CMSDevelopmentMode` application setting). An empty **Classes** tab does not mean the tables or object types are missing. Manage SCIM through the **SCIM Provisioning (Labs)** application. Keep the module code name unchanged.
-
-Pre-release builds used the code name `KenticoLabs.ScimProvisioning`; the library renames such a module on start.
 
 ### Modes
 
@@ -207,15 +205,15 @@ If you use Xperience [Continuous Integration](https://docs.kentico.com/documenta
 
 ```sql
 -- Library tables
-DROP TABLE IF EXISTS [KenticoLabs_ScimGroupMember];
-DROP TABLE IF EXISTS [KenticoLabs_ScimGroup];
-DROP TABLE IF EXISTS [KenticoLabs_ScimToken];
-DROP TABLE IF EXISTS [KenticoLabs_ScimRequestLog];
-DROP TABLE IF EXISTS [KenticoLabs_ScimSettings];
+DROP TABLE IF EXISTS [KenticoLabsScimProvisioning_ScimGroupMember];
+DROP TABLE IF EXISTS [KenticoLabsScimProvisioning_ScimGroup];
+DROP TABLE IF EXISTS [KenticoLabsScimProvisioning_ScimToken];
+DROP TABLE IF EXISTS [KenticoLabsScimProvisioning_ScimRequestLog];
+DROP TABLE IF EXISTS [KenticoLabsScimProvisioning_ScimSettings];
 
 -- Class and module records
-DELETE FROM [CMS_Class] WHERE [ClassName] LIKE N'KenticoLabs.Scim%';
-DELETE FROM [CMS_Resource] WHERE [ResourceName] IN (N'CMS.Labs.ScimProvisioning', N'KenticoLabs.ScimProvisioning');
+DELETE FROM [CMS_Class] WHERE [ClassName] LIKE N'KenticoLabsScimProvisioning.%';
+DELETE FROM [CMS_Resource] WHERE [ResourceName] = N'CMS.Labs.ScimProvisioning';
 ```
 
 Then remove the two user fields `UserScimExternalId` and `UserScimManaged` from the user class in the **Modules** application, so the columns and the class definition change together (not verified). Role permissions granted for the application may remain; they have no effect without it. If you use Continuous Integration, serialize the changes and commit them.

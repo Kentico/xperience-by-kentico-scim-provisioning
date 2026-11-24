@@ -4,11 +4,11 @@ using System.Data;
 using CMS;
 using CMS.DataEngine;
 using CMS.Helpers;
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
+using Kentico.Xperience.Labs.ScimProvisioning;
 
 [assembly: RegisterObjectType(typeof(ScimRequestLogInfo), ScimRequestLogInfo.OBJECT_TYPE)]
 
-namespace Kentico.Xperience.Labs.ScimProvisioning.Data
+namespace Kentico.Xperience.Labs.ScimProvisioning
 {
     /// <summary>
     /// Data container class for <see cref="ScimRequestLogInfo"/>.
@@ -18,13 +18,13 @@ namespace Kentico.Xperience.Labs.ScimProvisioning.Data
         /// <summary>
         /// Object type.
         /// </summary>
-        public const string OBJECT_TYPE = "kenticolabs.scimrequestlog";
+        public const string OBJECT_TYPE = "kenticolabsscimprovisioning.scimrequestlog";
 
 
         /// <summary>
         /// Type information.
         /// </summary>
-        public static readonly ObjectTypeInfo TYPEINFO = new ObjectTypeInfo(typeof(IInfoProvider<ScimRequestLogInfo>), OBJECT_TYPE, "KenticoLabs.ScimRequestLog", "ScimRequestLogID", null, null, null, null, null, null, null)
+        public static readonly ObjectTypeInfo TYPEINFO = new ObjectTypeInfo(typeof(IInfoProvider<ScimRequestLogInfo>), OBJECT_TYPE, "KenticoLabsScimProvisioning.ScimRequestLog", "ScimRequestLogID", null, null, null, null, null, null, null)
         {
             TouchCacheDependencies = true,
         };

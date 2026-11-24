@@ -1,4 +1,4 @@
-namespace Kentico.Xperience.Labs.ScimProvisioning.Data;
+namespace Kentico.Xperience.Labs.ScimProvisioning;
 
 /// <summary>
 /// Object type configuration for <see cref="ScimTokenInfo"/> (kept out of the generated file).

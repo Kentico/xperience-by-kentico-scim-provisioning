@@ -6,11 +6,11 @@ using System.Linq;
 using CMS;
 using CMS.DataEngine;
 using CMS.Helpers;
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
+using Kentico.Xperience.Labs.ScimProvisioning;
 
 [assembly: RegisterObjectType(typeof(ScimGroupMemberInfo), ScimGroupMemberInfo.OBJECT_TYPE)]
 
-namespace Kentico.Xperience.Labs.ScimProvisioning.Data
+namespace Kentico.Xperience.Labs.ScimProvisioning
 {
     /// <summary>
     /// Data container class for <see cref="ScimGroupMemberInfo"/>.
@@ -20,18 +20,18 @@ namespace Kentico.Xperience.Labs.ScimProvisioning.Data
         /// <summary>
         /// Object type.
         /// </summary>
-        public const string OBJECT_TYPE = "kenticolabs.scimgroupmember";
+        public const string OBJECT_TYPE = "kenticolabsscimprovisioning.scimgroupmember";
 
 
         /// <summary>
         /// Type information.
         /// </summary>
-        public static readonly ObjectTypeInfo TYPEINFO = new ObjectTypeInfo(typeof(IInfoProvider<ScimGroupMemberInfo>), OBJECT_TYPE, "KenticoLabs.ScimGroupMember", "ScimGroupMemberID", null, null, null, null, null, null, null)
+        public static readonly ObjectTypeInfo TYPEINFO = new ObjectTypeInfo(typeof(IInfoProvider<ScimGroupMemberInfo>), OBJECT_TYPE, "KenticoLabsScimProvisioning.ScimGroupMember", "ScimGroupMemberID", null, null, null, null, null, null, null)
         {
             TouchCacheDependencies = true,
             DependsOn = new List<ObjectDependency>()
             {
-                new ObjectDependency("ScimGroupMemberGroupID", "kenticolabs.scimgroup", ObjectDependencyEnum.Required),
+                new ObjectDependency("ScimGroupMemberGroupID", "kenticolabsscimprovisioning.scimgroup", ObjectDependencyEnum.Required),
                 new ObjectDependency("ScimGroupMemberUserID", "cms.user", ObjectDependencyEnum.Required),
             },
         };

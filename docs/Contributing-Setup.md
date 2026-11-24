@@ -104,17 +104,61 @@ The root `.mcp.json` registers the Aspire MCP server (`aspire agent mcp`), so AI
 - DancingGoat's Development and CI settings allow SCIM over HTTP (`ScimProvisioning:RequireHttps` = `false`) and check the admin security stamp on every request (`AdminSecurityStampValidatorOptions:ValidationInterval` = `00:00:00`), so SCIM offboarding ends sessions at once.
 - `tests/scim-smoke` has PowerShell smoke scripts that check the database directly (`Invoke-ScimSmoke.ps1`, `Invoke-MockIdpSmoke.ps1`); see their help.
 
-### SCIM module classes
-
-The library's module has the code name `CMS.Labs.ScimProvisioning`. The `CMS` prefix makes it a system module, so customers' `--kxp-codegen` runs skip its classes (see "Module classes in the administration" in the [Usage Guide](Usage-Guide.md)). Its classes keep the `KenticoLabs.Scim*` code names, object types, and `KenticoLabs_Scim*` tables.
-
-- DancingGoat's Development settings turn on development mode (`"CMSDevelopmentMode": true` in `appsettings.Development.json`). Without it, the **Modules** application shows the module read-only with an empty **Classes** tab, and the code generator skips the classes. The CI settings leave it off.
-- The management MCP cannot change classes of system modules. Change SCIM classes in the **Modules** application (development mode), then update `ScimSchemaDefinition` in `src/Kentico.Xperience.Labs.ScimProvisioning/Installation` so the installer creates the same schema in customer databases.
-- Regenerate the Info classes with `./scripts/Update-ScimInfoClasses.ps1` (`-NoBuild` while DancingGoat runs). The generator has no per-class output path, so the script passes `--location` (`src/Kentico.Xperience.Labs.ScimProvisioning/Data/{name}`) and `--namespace` (`Kentico.Xperience.Labs.ScimProvisioning.Data`). In development mode the generator writes non-partial classes; the script adds `partial` back, because the object type configuration (CI off, logging) lives in the `*Info.cs` partial classes next to them.
-
 ### End-to-end tests
 
 Playwright tests for the live site, the administration, and the SCIM lifecycle (MockIdp → DancingGoat) live in `tests/e2e`; they need a licensed database and Mailpit. See [`tests/e2e/README.md`](../tests/e2e/README.md).
+
+## Custom object types
+
+A library that stores data in custom [object types](https://docs.kentico.com/documentation/developers-and-admins/customization/object-types) ships their generated `*Info` classes. Sites that install it must not generate the same classes again: the copies would register the same object types a second time.
+
+The code generator (`--kxp-codegen --type Classes`) skips every class whose **module** code name starts with `CMS` (any case, no dot needed), unless `CMSDevelopmentMode` is `true`. So:
+
+- Put the library's classes in a module whose code name starts with `CMS.`. The library creates the module and classes in code (an installer that runs at startup).
+- Class code names do not affect this filter. Never start them with `CMS`.
+- A `CMS` module is a system module: read-only in the administration, and its classes are hidden outside development mode. Manage the data through the library's own UI or API.
+- Keep the module code name once released: the installer finds the existing module by it.
+
+### Names
+
+| Family | Module code name | Module display name | Class code names |
+| --- | --- | --- | --- |
+| Labs | `CMS.Labs.ScimProvisioning` | `Kentico Labs - SCIM Provisioning` | `KenticoLabsScimProvisioning.<Entity>` |
+
+The class code name sets the object type (the code name in lowercase) and the table (`KenticoLabsScimProvisioning_<Entity>`). One class namespace per library keeps `--include` exact.
+
+This library's classes: `KenticoLabsScimProvisioning.ScimGroup`, `.ScimGroupMember`, `.ScimToken`, `.ScimRequestLog`, `.ScimSettings` (Info classes `ScimGroupInfo` and so on, in `src/Kentico.Xperience.Labs.ScimProvisioning/Classes`). It also adds two columns to `CMS.User` (`UserScimExternalId`, `UserScimManaged`).
+
+### Change the library's classes
+
+`ScimSchemaDefinition` in `src/Kentico.Xperience.Labs.ScimProvisioning/Installation` is the source of the schema. `ScimModuleInstaller` creates the module, classes, columns, indexes, and the code generation columns it names, in DancingGoat and in customer databases alike. It only adds what is missing and never changes or drops existing columns.
+
+1. Change `ScimSchemaDefinition` (and the Info class properties it references by `nameof`).
+2. Start DancingGoat once: the installer applies the change, and CI auto-serialization writes the class files to `App_Data/CIRepository`.
+3. Regenerate the Info classes (below) and build.
+
+The management MCP cannot change classes of system modules. To remove or change an existing column, use the **Modules** application with DancingGoat started in development mode (`$env:CMSDevelopmentMode = 'true'` before `dotnet run` or `aspire run`).
+
+### Generate the library's classes
+
+Run DancingGoat's code generator in development mode, from `examples/DancingGoat`. Stop DancingGoat first: `dotnet run` builds it.
+
+```powershell
+$env:CMSDevelopmentMode = 'true'
+dotnet run -- --kxp-codegen --type Classes --include "KenticoLabsScimProvisioning.*" --namespace "Kentico.Xperience.Labs.ScimProvisioning" --location "../../src/Kentico.Xperience.Labs.ScimProvisioning/Classes/{name}" --skip-confirmation
+Remove-Item Env:CMSDevelopmentMode
+```
+
+- `--include`: required. Development mode turns off the filter for every system module, so without it the generator writes all Xperience system classes (about 150) to the library.
+- `--namespace`: required. The default C# namespace is the module code name (`CMS.Labs.ScimProvisioning`).
+- Set `CMSDevelopmentMode` only for this command (environment variable). Do not add it to `appsettings*.json`: DancingGoat should run like a site that installed the library.
+- Regenerating overwrites `*.generated.cs`. Put `TYPEINFO` changes in a partial class ([object type configuration](https://docs.kentico.com/documentation/developers-and-admins/customization/object-types/object-type-configuration#configure-object-types-in-a-partial-class)).
+
+In this repository, run `./scripts/Update-ScimInfoClasses.ps1` instead (`-NoBuild` while DancingGoat runs). It runs the command above and fixes two things in the output: in development mode the generator writes non-partial classes, so the script adds `partial` back (the `TYPEINFO` changes, such as CI off, live in the `*Info.cs` partial classes), and it writes LF line endings.
+
+### DancingGoat's own classes
+
+DancingGoat's content types, forms, and any object types it adds for itself are generated without development mode, into DancingGoat (see `examples/DancingGoat/AGENTS.md`), never into `src/`. Development mode does not change which content types or forms are generated. Object types for DancingGoat alone go in a module whose code name does not start with `CMS` (for example `DancingGoat.<Feature>`).
 
 ## Development Workflow
 

@@ -1,7 +1,5 @@
 using CMS.DataEngine;
 
-using Kentico.Xperience.Labs.ScimProvisioning.Data;
-
 namespace Kentico.Xperience.Labs.ScimProvisioning.Auth;
 
 /// <summary>
