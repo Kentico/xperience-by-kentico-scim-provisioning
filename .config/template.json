@@ -2,6 +2,15 @@
   "template": "Kentico/repo-template-xperience",
   "version": null,
   "commit": null,
-  "setup": null,
+  "setup": {
+    "family": "Labs",
+    "name": "ScimProvisioning",
+    "displayName": "SCIM Provisioning",
+    "example": false,
+    "noAdmin": false,
+    "gitHubOrg": "Kentico",
+    "repoSlug": "xperience-by-kentico-scim-provisioning",
+    "author": null
+  },
   "skipped": []
 }

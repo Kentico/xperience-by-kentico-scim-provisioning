@@ -1,3 +1,21 @@
 # Usage Guide
 
----The *Usage-Guide.md* file contains full information required to install, set up, and use the library. Organize the file into multiple sections using Markdown headings. If the materials are extensive, separate them into multiple files, with *Usage-Guide.md* acting as an overview with links.---
+## Installation
+
+Add the package to your Xperience by Kentico application:
+
+```powershell
+dotnet add package Kentico.Xperience.Labs.ScimProvisioning.Admin
+```
+
+The `.Admin` package depends on `Kentico.Xperience.Labs.ScimProvisioning`, so both are installed.
+
+## Registration
+
+Register the services in `Program.cs`:
+
+```csharp
+using Kentico.Xperience.Labs.ScimProvisioning;
+
+builder.Services.AddScimProvisioning();
+```

@@ -1,7 +1,7 @@
 {
-  "name": "kentico-xperience-repotemplate-admin",
+  "name": "kentico-xperience-labs-scim-provisioning-admin",
   "version": "1.0.0",
-  "description": "---Package description---",
+  "description": "Provisions Xperience by Kentico administration users and roles from identity providers like Okta and Microsoft Entra through SCIM 2.0.",
   "private": true,
   "scripts": {
     "start": "webpack serve --mode development",

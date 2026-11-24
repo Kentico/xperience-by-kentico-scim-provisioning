@@ -1,22 +1,22 @@
 using Kentico.Xperience.Admin.Base;
-using Kentico.Xperience.RepoTemplate.Admin;
+using Kentico.Xperience.Labs.ScimProvisioning.Admin;
 
 /*
  * This file demonstrates a UI page based on a custom template (CustomLayoutTemplate.tsx).
  * The page defines a single page command that returns the server's DateTime.Now value.
  */
 
-// Defines a new application and registers its root page under <webappdomain>/admin/repotemplate
+// Defines a new application and registers its root page under <webappdomain>/admin/scim-provisioning
 [assembly: UIApplication(
-    "Kentico.Xperience.RepoTemplate.Admin.CustomTemplate",
+    "Kentico.Xperience.Labs.ScimProvisioning.Admin.CustomTemplate",
     typeof(CustomTemplate),
-    "repotemplate",
-    name: "Repo Template",
-    RepoTemplateAdminModule.CUSTOM_CATEGORY,
+    "scim-provisioning",
+    name: "SCIM Provisioning (Labs)",
+    ScimProvisioningAdminModule.CUSTOM_CATEGORY,
     Icons.Clock,
-    "@kentico/xperience-repotemplate-admin/CustomLayout")]
+    "@kentico/xperience-labs-scim-provisioning-admin/CustomLayout")]
 
-namespace Kentico.Xperience.RepoTemplate.Admin;
+namespace Kentico.Xperience.Labs.ScimProvisioning.Admin;
 
 internal class CustomTemplate : Page<CustomLayoutProperties>
 {
