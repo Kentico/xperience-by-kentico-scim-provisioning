@@ -4,6 +4,8 @@ SCIM Provisioning (Labs) adds a [SCIM 2.0](https://datatracker.ietf.org/doc/html
 
 SCIM handles the account lifecycle. Sign-in still goes through Xperience's [administration external authentication](https://docs.kentico.com/documentation/developers-and-admins/configuration/users/administration-registration-and-authentication/administration-external-authentication) (OIDC) or forms authentication.
 
+For diagrams of the admin workflows, the request pipeline, and the data model, see [How It Works](./How-It-Works.md).
+
 > **Verification status.** The library is tested end to end against a local mock IdP that sends Okta-style and Entra-style requests, including their known quirks (`examples/MockIdp`). It has **not yet been verified** against real Okta or Entra tenants, their SCIM validators, or Kentico SaaS. The Okta and Entra steps below follow the vendors' documentation.
 
 ## Installation
