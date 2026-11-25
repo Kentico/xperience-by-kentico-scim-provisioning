@@ -75,7 +75,7 @@ The **SCIM Provisioning (Labs)** application under **Configuration** shows the e
 
 ## Full Instructions
 
-View the [Usage Guide](./docs/Usage-Guide.md) for more detailed instructions.
+View the [Usage Guide](./docs/Usage-Guide.md) for more detailed instructions, and [How It Works](./docs/How-It-Works.md) for diagrams of the admin workflows, the request pipeline, and the data model.
 
 ## Contributing
 
