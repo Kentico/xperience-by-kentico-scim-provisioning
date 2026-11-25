@@ -74,14 +74,20 @@ internal sealed class ScimBearerAuthenticationHandler(
             : ScimException.Unauthorized();
 
         await ScimResult.WriteErrorAsync(Context, exception);
-        requestLog.Log(ScimRequestContext.CreateLogEntry(Context, exception.StatusCode, Describe(failure)));
+        requestLog.LogRejected(
+            ScimRequestContext.CreateLogEntry(Context, exception.StatusCode, Describe(failure)),
+            $"{exception.StatusCode}-{failure ?? Failure.Missing}",
+            ScimRejectionThrottle.ClientKey(Context.Connection.RemoteIpAddress));
     }
 
     protected override async Task HandleForbiddenAsync(AuthenticationProperties properties)
     {
         var exception = ScimException.Forbidden("The token is not allowed to access this resource.");
         await ScimResult.WriteErrorAsync(Context, exception);
-        requestLog.Log(ScimRequestContext.CreateLogEntry(Context, exception.StatusCode, exception.Detail));
+        requestLog.LogRejected(
+            ScimRequestContext.CreateLogEntry(Context, exception.StatusCode, exception.Detail),
+            "403-forbidden",
+            ScimRejectionThrottle.ClientKey(Context.Connection.RemoteIpAddress));
     }
 
     private AuthenticateResult Fail(Failure failure, string message)

@@ -1,3 +1,4 @@
+using CMS.Core;
 using CMS.DataEngine;
 
 using Kentico.Xperience.Labs.ScimProvisioning.Settings;
@@ -27,6 +28,12 @@ internal interface IScimRequestLogService
     /// Writes an entry. Never throws: a logging failure must not fail the SCIM request.
     /// </summary>
     public void Log(ScimRequestLogEntry entry);
+
+    /// <summary>
+    /// Writes an entry for a rejected request (401, 403, 429), sampled per <paramref name="kind"/> and
+    /// <paramref name="client"/> by <see cref="ScimRejectionThrottle"/>. Never throws.
+    /// </summary>
+    public void LogRejected(ScimRequestLogEntry entry, string kind, string client);
 }
 
 /// <summary>
@@ -36,10 +43,26 @@ internal interface IScimRequestLogService
 internal sealed partial class ScimRequestLogService(
     IInfoProvider<ScimRequestLogInfo> logProvider,
     IScimSettingsService settingsService,
+    ScimRejectionThrottle rejectionThrottle,
     TimeProvider timeProvider,
     ILogger<ScimRequestLogService> logger) : IScimRequestLogService
 {
     internal static readonly TimeSpan CleanupInterval = TimeSpan.FromHours(1);
+
+    internal static readonly TimeSpan SuppressionWarningInterval = TimeSpan.FromMinutes(15);
+
+    public void LogRejected(ScimRequestLogEntry entry, string kind, string client)
+    {
+        if (!rejectionThrottle.ShouldLog(kind, client, out int suppressed))
+        {
+            logger.LogWithIntervalPolicy(
+                LoggingIntervalPolicy.OncePerPeriod("scim-rejected-requests-sampled", SuppressionWarningInterval),
+                log => LogRejectionsSampled(log));
+            return;
+        }
+
+        Log(suppressed == 0 ? entry : entry with { Outcome = $"{entry.Outcome} (+{suppressed} more in the previous minute)" });
+    }
 
     private readonly Lock syncRoot = new();
     private DateTimeOffset nextCleanup = DateTimeOffset.MinValue;
@@ -95,4 +118,9 @@ internal sealed partial class ScimRequestLogService(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not write the SCIM request log.")]
     private static partial void LogWriteFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "SCIM is rejecting repeated requests (missing or invalid token, HTTP instead of HTTPS, or rate limit); the request log keeps one entry per client and minute.")]
+    private static partial void LogRejectionsSampled(ILogger logger);
 }

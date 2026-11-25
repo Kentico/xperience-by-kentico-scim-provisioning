@@ -1,8 +1,8 @@
 namespace Kentico.Xperience.Labs.ScimProvisioning.Settings;
 
 /// <summary>
-/// Options bound from the <c>ScimProvisioning</c> configuration section. <see cref="RequireHttps"/> always applies;
-/// the other values are defaults used until an administrator saves the settings in the administration (stored in the database).
+/// Options bound from the <c>ScimProvisioning</c> configuration section. <see cref="RequireHttps"/> and
+/// <see cref="AdoptLocalAccounts"/> always apply; the other values are defaults used until an administrator saves the settings in the administration (stored in the database).
 /// </summary>
 public sealed class ScimProvisioningOptions
 {
@@ -16,6 +16,13 @@ public sealed class ScimProvisioningOptions
     /// set <see langword="false"/> only for local development over HTTP.
     /// </summary>
     public bool RequireHttps { get; set; } = true;
+
+    /// <summary>
+    /// Whether SCIM may adopt an existing user who signs in with a local password instead of SSO.
+    /// Default <see langword="false"/>: only accounts created by SSO sign-in are adopted. Even when <see langword="true"/>,
+    /// SCIM never changes the email of a local-password user, so the identity provider cannot receive its password resets.
+    /// </summary>
+    public bool AdoptLocalAccounts { get; set; }
 
     /// <summary>
     /// Default mode. Default <see cref="ScimProvisioningMode.LifecycleAndRoles"/>.

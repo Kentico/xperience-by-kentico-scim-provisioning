@@ -60,11 +60,60 @@ public class ScimFilterParserTests
     }
 
     [Test]
-    public void Parse_Grouping()
+    public void Parse_Accepts_Up_To_Max_And_Operators()
     {
-        var filter = ScimFilterParser.Parse("(userName eq \"a\") and (externalId eq \"b\")");
+        string text = string.Join(" and ", Enumerable.Repeat("userName eq \"a\"", ScimFilterParser.MaxAndOperators + 1));
 
-        Assert.That(filter, Is.TypeOf<ScimAndFilter>());
+        Assert.That(ScimFilterParser.Parse(text), Is.TypeOf<ScimAndFilter>());
+    }
+
+    [Test]
+    public void Parse_Too_Many_And_Operators_Fails_With_InvalidFilter()
+    {
+        string text = string.Join(" and ", Enumerable.Repeat("userName eq \"a\"", ScimFilterParser.MaxAndOperators + 2));
+
+        var ex = Assert.Throws<ScimException>(() => ScimFilterParser.Parse(text));
+
+        Assert.That(ex!.ScimType, Is.EqualTo(ScimErrorTypes.InvalidFilter));
+    }
+
+    [Test]
+    public void Parse_And_Operators_Count_Across_Value_Paths()
+    {
+        var ex = Assert.Throws<ScimException>(() => ScimFilterParser.Parse(
+            "emails[type eq \"a\" and value eq \"b\"] and emails[type eq \"c\" and value eq \"d\"] and userName eq \"e\""));
+
+        Assert.That(ex!.ScimType, Is.EqualTo(ScimErrorTypes.InvalidFilter));
+    }
+
+    [Test]
+    public void Parse_Too_Long_Fails_With_InvalidFilter()
+    {
+        string text = $"userName eq \"{new string('a', ScimFilterParser.MaxLength)}\"";
+
+        var ex = Assert.Throws<ScimException>(() => ScimFilterParser.Parse(text));
+
+        Assert.That(ex!.ScimType, Is.EqualTo(ScimErrorTypes.InvalidFilter));
+    }
+
+    [Test]
+    public void ParsePatchPath_Too_Long_Fails_With_InvalidPath()
+    {
+        string text = $"members[value eq \"{new string('a', ScimFilterParser.MaxLength)}\"]";
+
+        var ex = Assert.Throws<ScimException>(() => ScimFilterParser.ParsePatchPath(text));
+
+        Assert.That(ex!.ScimType, Is.EqualTo(ScimErrorTypes.InvalidPath));
+    }
+
+    [Test]
+    public void ParsePatchPath_Deep_Nesting_Fails_Without_Recursion()
+    {
+        string text = $"members[{new string('(', 400)}value eq \"x\"{new string(')', 400)}]";
+
+        var ex = Assert.Throws<ScimException>(() => ScimFilterParser.ParsePatchPath(text));
+
+        Assert.That(ex!.StatusCode, Is.EqualTo(400));
     }
 
     [TestCase("userName eq \"a \\\"quoted\\\" name\"", "a \"quoted\" name")]
@@ -101,6 +150,9 @@ public class ScimFilterParserTests
     [TestCase("userName eq \"a\" or userName eq \"b\"")]
     [TestCase("not (userName eq \"a\")")]
     [TestCase("emails[type eq \"work\" or type eq \"home\"]")]
+    [TestCase("(userName eq \"a\") and (externalId eq \"b\")")]
+    [TestCase("userName eq \"a\" and (externalId eq \"b\")")]
+    [TestCase("emails[(type eq \"work\")]")]
     public void Parse_Unsupported_Operators_Fail_With_InvalidFilter(string text)
     {
         var ex = Assert.Throws<ScimException>(() => ScimFilterParser.Parse(text));

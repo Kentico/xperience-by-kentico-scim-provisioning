@@ -45,6 +45,7 @@ app.MapScimProvisioning();
 {
   "ScimProvisioning": {
     "RequireHttps": true,
+    "AdoptLocalAccounts": false,
     "Mode": "LifecycleAndRoles",
     "AllowAdministratorRoleMapping": false,
     "AdoptionExclusions": [],
@@ -55,6 +56,8 @@ app.MapScimProvisioning();
 ```
 
 - `RequireHttps` always applies. Requests over HTTP get `403` (no redirect). Set it to `false` only for local development.
+- **Behind a proxy or load balancer that ends HTTPS** (for example Azure Application Gateway, Front Door, Cloudflare, or nginx), the proxy calls the application over HTTP. Unless the application trusts the proxy's `X-Forwarded-Proto` header, every SCIM request looks like HTTP and gets `403`. Configure [forwarded headers](https://learn.microsoft.com/aspnet/core/host-and-deploy/proxy-load-balancer) with your proxy in `KnownProxies` or `KnownNetworks`, instead of turning `RequireHttps` off. The same setting makes the SCIM base URL correct.
+- `AdoptLocalAccounts` always applies. See [Adoption of existing accounts](#adoption-of-existing-accounts).
 - The other values are defaults. Once an administrator saves the **Settings** page, the saved values apply instead. Each instance caches the settings for 30 seconds.
 
 ## Administration
@@ -64,8 +67,9 @@ The **SCIM Provisioning (Labs)** application is in the **Configuration** categor
 | Permission | Allows |
 | --- | --- |
 | View | open the application |
-| Update | map and unmap groups, stop managing users, save settings |
-| Manage tokens | create, revoke, and delete tokens. Separate from Update, because a token can create administration users |
+| Update | create, revoke, and delete tokens, map and unmap groups, stop managing users, save settings |
+
+> **Treat Update as administrator access.** A user with Update can allow mapping to the Administrator role and map a group to it. They can also create a token and give it to any SCIM client, which can create users and give them any role that a group name matches. Grant Update only to roles you would trust with the Administrator role. The same applies in the IdP: whoever manages the Xperience app's users and groups there decides who gets which role.
 
 Pages:
 
@@ -93,7 +97,7 @@ Xperience therefore treats it as a default system module: in the **Modules** app
 
 ### Group mapping
 
-- A group the IdP pushes is mapped to the role whose **code name** equals the group name (for example, group `DancingGoat.ArticleReviewer` → role with that code name). Other groups are stored as unmapped and grant nothing until you map them on the Groups page.
+- A group the IdP pushes is mapped to the role whose **code name** equals the group name (for example, group `DancingGoat.ArticleReviewer` → role with that code name). This happens without a review in Xperience: anyone who can create groups for the app in the IdP can grant any role this way. Other groups are stored as unmapped and grant nothing until you map them on the Groups page.
 - Mapping is by role ID, so a group renamed in the IdP keeps its role. Name matching runs only for unmapped groups.
 - For every role that at least one group maps to, SCIM is the source of truth: a user has the role exactly when they belong to a mapped group that grants it. A manual assignment of such a role can be removed on the next membership change. Roles with no mapping are never touched.
 - A role granted by two groups stays until the user leaves both.
@@ -105,7 +109,7 @@ Xperience therefore treats it as a default system module: in the **Modules** app
 | IdP event | SCIM request | Xperience |
 | --- | --- | --- |
 | user assigned | `GET /Users?filter=userName eq "…"`, then `POST /Users` | creates an enabled user with administration access, `UserIsExternal` set, and managed by SCIM. A `password` attribute is ignored |
-| user assigned, account exists | `POST /Users` with the same `userName` | adopts the existing user (no duplicate). The built-in `administrator` and users in **Adoption exclusions** are never adopted (`409`) |
+| user assigned, account exists | `POST /Users` with the same `userName` | adopts the existing user (no duplicate). See [Adoption of existing accounts](#adoption-of-existing-accounts) |
 | profile changed | `PUT` (Okta) or `PATCH` (Entra) | updates first name, last name, email, user name |
 | user unassigned or disabled | `active: false` | disables the user and updates its security stamp; roles stay |
 | user reactivated | `active: true` | enables the same user |
@@ -118,6 +122,15 @@ Xperience therefore treats it as a default system module: in the **Modules** app
 - Xperience requires a unique, valid email for administration users: a duplicate email gets `409`, an invalid one `400`.
 - The last enabled user with the Administrator role cannot be disabled, deleted, or lose that role through SCIM (`400`, `scimType: mutability`).
 - Each write runs in one database transaction.
+
+### Adoption of existing accounts
+
+When the IdP creates a user whose `userName` already belongs to an account SCIM does not manage, the library adopts that account instead of creating a second one.
+
+- Accounts created by SSO sign-in (`UserIsExternal` set) are adopted.
+- Accounts that sign in with a local password are not adopted (`409`), unless `AdoptLocalAccounts` is `true` in configuration. This stops a SCIM client from taking over an existing local administrator: with a changed email it could request a password reset.
+- Even when local accounts are adopted, SCIM never changes their email. Other profile changes apply.
+- The built-in `administrator` and users in **Adoption exclusions** are never adopted (`409`).
 
 ## Set up Okta
 
@@ -162,7 +175,7 @@ SCIM owns the account; OIDC owns sign-in. They work together when both use the s
 
 ## Offboarding and open sessions
 
-Deactivation disables the user and writes a new security stamp. Removing a role through groups also writes a new stamp. Xperience's administration compares the stamp in the session cookie with the database at an interval, 30 minutes by default, and signs the user out when it differs.
+Deactivation disables the user and writes a new security stamp. Removing a role through groups also writes a new stamp. Deleting a user removes the account the session belongs to (not covered by the end-to-end tests). Other changes (name, email, user name, adoption, added roles) keep the stamp, so open sessions continue. Xperience's administration compares the stamp in the session cookie with the database at an interval, 30 minutes by default, and signs the user out when it differs.
 
 What the end-to-end tests show (forms authentication, DancingGoat):
 
@@ -186,7 +199,9 @@ If you use Xperience [Continuous Integration](https://docs.kentico.com/documenta
 
 | Area | Support |
 | --- | --- |
-| Filtering | `eq`, combined with `and`, on `userName`, `externalId`, `emails.value`, `displayName` (groups) and a few more user attributes. Other operators return `400 invalidFilter` |
+| Filtering | `eq`, combined with up to 3 `and`, on `userName`, `externalId`, `emails.value`, `displayName` (groups) and a few more user attributes. Other operators and grouping parentheses return `400 invalidFilter` |
+| Request size | filters and PATCH paths up to 512 characters; bodies up to 1 MB (`413`); PATCH requests up to 100 operations, each `value` array up to 1000 items (`400 invalidValue`). Sized for what Okta and Entra send; report a real request that goes over |
+| Request log | a rejected request (`401`, `403`, `429`) is logged once per client and minute; the next entry counts the ones skipped |
 | Pagination | 1-based `startIndex`, `count` up to 100 |
 | Sorting, ETags, Bulk, change password | not supported (declared in `/ServiceProviderConfig`) |
 | `/Me` | returns `501` |

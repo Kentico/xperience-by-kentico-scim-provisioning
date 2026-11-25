@@ -9,6 +9,7 @@ using Kentico.Xperience.Labs.ScimProvisioning.Settings;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 
@@ -21,6 +22,9 @@ internal static class ScimEndpoints
 {
     /// <summary>Route prefix of the SCIM endpoint.</summary>
     public const string RoutePrefix = "/scim/v2";
+
+    /// <summary>Largest request body accepted, in bytes (1 MB covers what Okta and Entra send).</summary>
+    public const long MaxBodyBytes = 1024 * 1024;
 
     private const string Filter = "filter";
     private const string StartIndex = "startIndex";
@@ -214,8 +218,29 @@ internal static class ScimEndpoints
             throw new ScimException(StatusCodes.Status415UnsupportedMediaType, null, $"Content type '{contentType}' is not supported; use '{ScimMediaTypes.Scim}'.");
         }
 
-        return await ScimJson.ParseObjectAsync(context.Request.Body, context.RequestAborted);
+        if (context.Request.ContentLength > MaxBodyBytes)
+        {
+            throw BodyTooLarge();
+        }
+
+        // Also caps bodies sent without Content-Length (chunked); the server throws once the limit is passed
+        if (context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } sizeFeature)
+        {
+            sizeFeature.MaxRequestBodySize = MaxBodyBytes;
+        }
+
+        try
+        {
+            return await ScimJson.ParseObjectAsync(context.Request.Body, context.RequestAborted);
+        }
+        catch (BadHttpRequestException ex) when (ex.StatusCode == StatusCodes.Status413PayloadTooLarge)
+        {
+            throw BodyTooLarge();
+        }
     }
+
+    private static ScimException BodyTooLarge() =>
+        new(StatusCodes.Status413PayloadTooLarge, null, $"The request body is larger than {MaxBodyBytes / 1024} KB.");
 
     /// <summary>
     /// Absolute SCIM base URL of the current request, used for <c>meta.location</c> and <c>Location</c>.

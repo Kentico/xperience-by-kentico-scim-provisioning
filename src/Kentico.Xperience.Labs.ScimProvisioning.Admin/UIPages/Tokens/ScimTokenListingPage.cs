@@ -2,6 +2,7 @@ using System.Globalization;
 
 using CMS.Base;
 using CMS.DataEngine;
+using CMS.Membership;
 
 using Kentico.Xperience.Admin.Base;
 using Kentico.Xperience.Labs.ScimProvisioning.Admin.UIPages;
@@ -34,7 +35,7 @@ internal sealed class ScimTokenListingPage(
 
     public override async Task ConfigurePage()
     {
-        bool canManage = (await permissionEvaluator.Evaluate(ScimPermissions.MANAGE_TOKENS)).Succeeded;
+        bool canManage = (await permissionEvaluator.Evaluate(SystemPermissions.UPDATE)).Succeeded;
 
         PageConfiguration.Caption = "Tokens";
         PageConfiguration.Callouts =
@@ -53,7 +54,7 @@ internal sealed class ScimTokenListingPage(
             {
                 Icon = Icons.Plus,
                 Disabled = !canManage,
-                Title = canManage ? "Create a bearer token for an identity provider" : "You need the Manage tokens permission",
+                Title = canManage ? "Create a bearer token for an identity provider" : "You need the Update permission",
             });
 
         PageConfiguration.ColumnConfigurations
@@ -111,7 +112,7 @@ internal sealed class ScimTokenListingPage(
     /// <summary>
     /// Deletes a revoked or expired token. Active tokens must be revoked first, so a click cannot cut off an identity provider.
     /// </summary>
-    [PageCommand(Permission = ScimPermissions.MANAGE_TOKENS)]
+    [PageCommand(Permission = SystemPermissions.UPDATE)]
     public Task<ICommandResponse<RowActionResult>> DeleteToken(int id)
     {
         var response = ResponseFrom(new RowActionResult(reload: true));
@@ -130,7 +131,7 @@ internal sealed class ScimTokenListingPage(
         return Task.FromResult(response.AddSuccessMessage($"Token '{token.ScimTokenName}' was deleted."));
     }
 
-    [PageCommand(Permission = ScimPermissions.MANAGE_TOKENS)]
+    [PageCommand(Permission = SystemPermissions.UPDATE)]
     public Task<ICommandResponse<RowActionResult>> Revoke(int id)
     {
         var token = tokenProvider.Get(id);
@@ -147,7 +148,7 @@ internal sealed class ScimTokenListingPage(
     /// <summary>
     /// Creates a token and returns its secret to the create dialog. The secret is not stored, logged, or returned again.
     /// </summary>
-    [PageCommand(Permission = ScimPermissions.MANAGE_TOKENS)]
+    [PageCommand(Permission = SystemPermissions.UPDATE)]
     public Task<ICommandResponse<ScimCreateTokenResult>> CreateToken(ScimCreateTokenArguments arguments)
     {
         string name = arguments?.Name?.Trim() ?? string.Empty;

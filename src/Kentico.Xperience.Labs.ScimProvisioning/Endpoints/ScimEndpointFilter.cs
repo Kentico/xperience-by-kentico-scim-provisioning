@@ -47,7 +47,17 @@ internal sealed partial class ScimEndpointFilter(
         }
 
         int status = (result as IStatusCodeHttpResult)?.StatusCode ?? StatusCodes.Status200OK;
-        requestLog.Log(ScimRequestContext.CreateLogEntry(httpContext, status, status < 400 ? "OK" : "Failed"));
+        var entry = ScimRequestContext.CreateLogEntry(httpContext, status, status < 400 ? "OK" : "Failed");
+        if (status == StatusCodes.Status429TooManyRequests)
+        {
+            // A token over its rate limit gets one log entry per minute, not one per rejected request
+            requestLog.LogRejected(entry, "429", httpContext.User.FindFirstValue(ScimAuthenticationDefaults.TokenIdClaim) ?? string.Empty);
+        }
+        else
+        {
+            requestLog.Log(entry);
+        }
+
         return result;
     }
 

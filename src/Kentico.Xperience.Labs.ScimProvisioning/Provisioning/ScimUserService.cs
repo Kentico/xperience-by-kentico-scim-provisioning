@@ -11,6 +11,8 @@ using Kentico.Xperience.Labs.ScimProvisioning.Protocol.Resources;
 using Kentico.Xperience.Labs.ScimProvisioning.Protocol.Schema;
 using Kentico.Xperience.Labs.ScimProvisioning.Settings;
 
+using Microsoft.Extensions.Options;
+
 namespace Kentico.Xperience.Labs.ScimProvisioning.Provisioning;
 
 /// <summary>
@@ -24,6 +26,7 @@ internal sealed class ScimUserService(
     IInfoProvider<ScimGroupMemberInfo> memberProvider,
     ScimAdministratorGuard administratorGuard,
     IScimSettingsService settingsService,
+    IOptionsMonitor<ScimProvisioningOptions> options,
     ScimRequestProcessor processor,
     TimeProvider timeProvider)
 {
@@ -198,11 +201,23 @@ internal sealed class ScimUserService(
             throw ScimException.Conflict($"A user with userName '{values.UserName}' already exists and is excluded from SCIM adoption.");
         }
 
+        if (!CanAdoptAccount(existing.UserIsExternal, options.CurrentValue.AdoptLocalAccounts))
+        {
+            throw ScimException.Conflict(
+                $"A user with userName '{values.UserName}' already exists and signs in with a local password; SCIM adopts only accounts created by SSO sign-in.");
+        }
+
         Apply(existing, values);
         existing.SetValue(ScimUserColumns.Managed, true);
         userProvider.Set(existing);
         return existing;
     }
+
+    /// <summary>
+    /// Whether an existing, unmanaged account may be adopted: accounts created by SSO sign-in always,
+    /// local-password accounts only when <see cref="ScimProvisioningOptions.AdoptLocalAccounts"/> is on.
+    /// </summary>
+    internal static bool CanAdoptAccount(bool isExternal, bool adoptLocalAccounts) => isExternal || adoptLocalAccounts;
 
     private string Apply(UserInfo user, ScimUserValues values)
     {
@@ -221,8 +236,9 @@ internal sealed class ScimUserService(
         user.FirstName = values.FirstName;
         user.LastName = values.LastName;
 
-        // Xperience requires an email for administration users that do not sign in externally: keep it when none is sent
-        bool keepEmail = values.Email.Length == 0 && !user.UserIsExternal;
+        // Local-password users keep their email: a changed email would send their password resets to the identity provider's
+        // address (Xperience also requires an email for them)
+        bool keepEmail = !user.UserIsExternal;
         if (!keepEmail && !string.Equals(user.Email, values.Email, StringComparison.OrdinalIgnoreCase))
         {
             EnsureEmailAllowed(values.Email, user.UserID);

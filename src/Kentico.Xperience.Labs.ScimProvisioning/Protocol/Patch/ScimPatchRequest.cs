@@ -22,6 +22,16 @@ internal sealed record ScimPatchOperation(string Op, string? Path, JsonNode? Val
 internal sealed record ScimPatchRequest(IReadOnlyList<ScimPatchOperation> Operations)
 {
     /// <summary>
+    /// Most operations accepted in one PATCH request.
+    /// </summary>
+    public const int MaxOperations = 100;
+
+    /// <summary>
+    /// Most items accepted in one operation's array <c>value</c> (for example members added at once).
+    /// </summary>
+    public const int MaxValueItems = 1000;
+
+    /// <summary>
     /// Parses a PATCH body.
     /// </summary>
     /// <exception cref="ScimException">400 <c>invalidSyntax</c> when <c>schemas</c> lacks the PatchOp URN or <c>Operations</c> is missing or malformed.</exception>
@@ -43,6 +53,11 @@ internal sealed record ScimPatchRequest(IReadOnlyList<ScimPatchOperation> Operat
             throw ScimException.InvalidSyntax("The 'Operations' attribute must be a non-empty array.");
         }
 
+        if (operations.Count > MaxOperations)
+        {
+            throw ScimException.InvalidValue($"A PATCH request can have at most {MaxOperations} operations.");
+        }
+
         var result = new List<ScimPatchOperation>(operations.Count);
         foreach (var item in operations)
         {
@@ -59,6 +74,11 @@ internal sealed record ScimPatchRequest(IReadOnlyList<ScimPatchOperation> Operat
             if (pathNode is not null && path is null)
             {
                 throw ScimException.InvalidPath("The operation 'path' must be a string.");
+            }
+
+            if (operation["value"] is JsonArray { Count: > MaxValueItems })
+            {
+                throw ScimException.InvalidValue($"An operation 'value' can have at most {MaxValueItems} items.");
             }
 
             result.Add(new ScimPatchOperation(op, string.IsNullOrWhiteSpace(path) ? null : path.Trim(), ScimJson.Clone(operation["value"])));
