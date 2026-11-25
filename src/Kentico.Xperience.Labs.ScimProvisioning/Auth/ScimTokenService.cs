@@ -96,8 +96,15 @@ internal sealed class ScimTokenService(IInfoProvider<ScimTokenInfo> tokenProvide
 
         if (match.ScimTokenLastUsedAt == DateTime.MinValue || now - match.ScimTokenLastUsedAt >= LastUsedInterval)
         {
+            // Writes only this column, and only while the token is still active. Set() writes every column, so a token
+            // revoked between the read above and this write would be saved as active again.
+            tokenProvider.BulkUpdate(
+                [new KeyValuePair<string, object>(nameof(ScimTokenInfo.ScimTokenLastUsedAt), now)],
+                new WhereCondition()
+                    .WhereEquals(nameof(ScimTokenInfo.ScimTokenID), match.ScimTokenID)
+                    .WhereFalse(nameof(ScimTokenInfo.ScimTokenRevoked)),
+                useApi: false);
             match.ScimTokenLastUsedAt = now;
-            tokenProvider.Set(match);
         }
 
         return match;

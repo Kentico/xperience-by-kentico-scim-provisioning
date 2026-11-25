@@ -33,6 +33,7 @@ public static class ScimProvisioningServiceCollectionExtensions
         services.AddSingleton<ScimRequestProcessor>();
         services.AddSingleton<IScimSettingsService, ScimSettingsService>();
         services.AddSingleton<ScimRateLimiter>();
+        services.AddSingleton<ScimRejectionThrottle>();
         services.AddSingleton<IScimRequestLogService, ScimRequestLogService>();
         services.AddSingleton<ScimModuleInstaller>();
 

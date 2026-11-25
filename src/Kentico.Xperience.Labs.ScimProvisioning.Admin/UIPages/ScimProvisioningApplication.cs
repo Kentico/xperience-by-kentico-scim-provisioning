@@ -21,7 +21,6 @@ namespace Kentico.Xperience.Labs.ScimProvisioning.Admin.UIPages;
 /// </summary>
 [UIPermission(SystemPermissions.VIEW)]
 [UIPermission(SystemPermissions.UPDATE)]
-[UIPermission(ScimPermissions.MANAGE_TOKENS, "Manage tokens")]
 internal sealed class ScimProvisioningApplication : ApplicationPage
 {
     public const string IDENTIFIER = "Kentico.Xperience.Labs.ScimProvisioning.Admin.Application";

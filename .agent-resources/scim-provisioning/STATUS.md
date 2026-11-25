@@ -20,6 +20,18 @@ Last updated: 2026-11-24
 - CI repository: schema-only diff, no test data. Screenshots reviewed (7, match spec 4 page table).
 - Nothing committed.
 
+## Security review fixes (2026-11-24)
+
+- Adoption: only SSO accounts (`UserIsExternal`) unless `ScimProvisioning:AdoptLocalAccounts` (config only, default off; on in DancingGoat Development/CI because the sample has no SSO). Local-password users never get their email changed.
+- Parser: filter/path ≤ 512 chars, ≤ 3 `and`, no grouping parentheses (removes unbounded recursion).
+- Requests: body ≤ 1 MB (413); PATCH ≤ 100 operations, ≤ 1000 items per `value`; multi-valued add merges via a value index (linear).
+- Request log: 401/403/429 rows sampled once per client (IPv4, IPv6 /64, or token for 429) per minute, ≤ 10k keys; ILogger warning once per 15 min.
+- Permissions: Manage tokens merged into Update (both were administrator-equivalent). Docs: Update is administrator access; group-name auto-mapping trusts the IdP admin.
+- Token last-used: column-only `BulkUpdate` guarded by `Revoked = 0` (`Set` writes all columns and could undo a concurrent revoke).
+- Docs: forwarded headers behind TLS-terminating proxies; which changes rotate the security stamp.
+- Accepted: last-admin guard race (recoverable through the IdP or the built-in `administrator`), Tier 4 items, Pkcs 10.0.0 from Xperience (pinned in examples/tests only). Template items (action SHA pins, DancingGoat `min-release-age`, `--allow-scripts No` in `Update-Xperience.ps1`) passed to the template.
+- Not run: e2e suite (adoption tests rely on the Development/CI config).
+
 ## Slice 2 notes
 
 - Profile/config global in MockIdp → profile variants run serially.

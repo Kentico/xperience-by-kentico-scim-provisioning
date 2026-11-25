@@ -7,12 +7,24 @@ namespace Kentico.Xperience.Labs.ScimProvisioning.Protocol.Filtering;
 
 /// <summary>
 /// Parses SCIM filters (RFC 7644 §3.4.2.2) and PATCH paths (RFC 7644 §3.5.2).
-/// Supports <c>eq</c>, <c>and</c>, parentheses, and value paths (<c>emails[type eq "work"]</c>).
-/// Every other operator (<c>ne co sw ew gt ge lt le pr or not</c>) fails with 400 <c>invalidFilter</c>.
+/// Supports <c>eq</c>, <c>and</c>, and one level of value path (<c>emails[type eq "work"]</c>): what Okta and Entra send.
+/// Every other operator (<c>ne co sw ew gt ge lt le pr or not</c>) and grouping parentheses fail with 400 <c>invalidFilter</c>.
+/// Input is capped at <see cref="MaxLength"/> characters and <see cref="MaxAndOperators"/> <c>and</c> operators,
+/// so parsing and every walk of the result stay shallow.
 /// Operators, keywords, and attribute names are case-insensitive.
 /// </summary>
 internal static class ScimFilterParser
 {
+    /// <summary>
+    /// Longest filter or PATCH path accepted, in characters.
+    /// </summary>
+    public const int MaxLength = 512;
+
+    /// <summary>
+    /// Most <c>and</c> operators accepted in one filter or PATCH path.
+    /// </summary>
+    public const int MaxAndOperators = 3;
+
     private static readonly HashSet<string> unsupportedComparisons = new(StringComparer.OrdinalIgnoreCase)
     {
         "ne", "co", "sw", "ew", "gt", "ge", "lt", "le", "pr",
@@ -25,6 +37,7 @@ internal static class ScimFilterParser
     public static ScimFilter Parse(string filter)
     {
         ArgumentNullException.ThrowIfNull(filter);
+        EnsureLength(filter, "filter", ScimException.InvalidFilter);
 
         var parser = new Parser(Lexer.Tokenize(filter, ScimException.InvalidFilter), ScimException.InvalidFilter);
         var result = parser.ParseFilter(insideValuePath: false);
@@ -39,11 +52,20 @@ internal static class ScimFilterParser
     public static ScimPatchPath ParsePatchPath(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
+        EnsureLength(path, "path", ScimException.InvalidPath);
 
         var parser = new Parser(Lexer.Tokenize(path, ScimException.InvalidPath), ScimException.InvalidPath);
         var result = parser.ReadPatchPath();
         parser.ExpectEnd();
         return result;
+    }
+
+    private static void EnsureLength(string text, string name, Func<string, ScimException> error)
+    {
+        if (text.Length > MaxLength)
+        {
+            throw error($"The {name} is longer than {MaxLength} characters.");
+        }
     }
 
     private enum TokenKind
@@ -181,6 +203,7 @@ internal static class ScimFilterParser
     private sealed class Parser(List<Token> tokens, Func<string, ScimException> error)
     {
         private int index;
+        private int andOperators;
 
         private Token Peek => tokens[index];
 
@@ -237,6 +260,11 @@ internal static class ScimFilterParser
             while (Peek.IsWord("and"))
             {
                 Next();
+                if (++andOperators > MaxAndOperators)
+                {
+                    throw ScimException.InvalidFilter($"A filter can combine at most {MaxAndOperators + 1} conditions with 'and'.");
+                }
+
                 left = new ScimAndFilter(left, ParseUnary(insideValuePath));
             }
 
@@ -253,9 +281,7 @@ internal static class ScimFilterParser
             var token = Next();
             if (token.Kind == TokenKind.LeftParen)
             {
-                var inner = ParseFilter(insideValuePath);
-                Expect(TokenKind.RightParen, "')'");
-                return inner;
+                throw ScimException.InvalidFilter("Grouping with parentheses is not supported.");
             }
 
             if (token.IsWord("not"))

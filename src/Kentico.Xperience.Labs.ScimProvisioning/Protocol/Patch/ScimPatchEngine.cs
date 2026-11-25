@@ -307,10 +307,11 @@ internal static class ScimPatchEngine
         }
 
         var values = GetOrCreateArray(resource, attribute);
+        var index = IndexByValue(values, attribute);
         JsonObject? preferred = null;
         foreach (var item in items)
         {
-            var element = AppendOrMerge(values, attribute, item);
+            var element = AppendOrMerge(values, index, attribute, item);
             if (element is not null && IsPrimary(element))
             {
                 preferred = element;
@@ -379,7 +380,27 @@ internal static class ScimPatchEngine
     private static List<JsonObject> FindMatches(JsonArray values, Target target) =>
         [.. values.OfType<JsonObject>().Where(v => ScimFilterEvaluator.MatchesValue(target.Path.ValueFilter!, v, target.Attribute))];
 
-    private static JsonObject? AppendOrMerge(JsonArray values, ScimAttributeDefinition attribute, JsonNode item)
+    /// <summary>
+    /// Complex values by their string <c>value</c> sub-attribute (first one wins), so adding many members stays linear.
+    /// </summary>
+    private static Dictionary<string, JsonObject> IndexByValue(JsonArray values, ScimAttributeDefinition attribute)
+    {
+        var index = new Dictionary<string, JsonObject>(IsCaseExactValue(attribute) ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
+        foreach (var value in values.OfType<JsonObject>())
+        {
+            if (ScimJson.GetString(value[ScimAttributeNames.Value]) is { } key)
+            {
+                index.TryAdd(key, value);
+            }
+        }
+
+        return index;
+    }
+
+    private static bool IsCaseExactValue(ScimAttributeDefinition attribute) =>
+        attribute.FindSubAttribute(ScimAttributeNames.Value)?.CaseExact ?? false;
+
+    private static JsonObject? AppendOrMerge(JsonArray values, Dictionary<string, JsonObject> index, ScimAttributeDefinition attribute, JsonNode item)
     {
         if (item is not JsonObject obj)
         {
@@ -391,15 +412,23 @@ internal static class ScimPatchEngine
             return null;
         }
 
-        var valueAttribute = attribute.FindSubAttribute(ScimAttributeNames.Value);
         var itemValue = obj[ScimAttributeNames.Value];
-        var existing = itemValue is null
-            ? values.OfType<JsonObject>().FirstOrDefault(v => JsonNode.DeepEquals(v, obj))
-            : values.OfType<JsonObject>().FirstOrDefault(v => SameValue(v[ScimAttributeNames.Value], itemValue, valueAttribute?.CaseExact ?? false));
+        string? key = ScimJson.GetString(itemValue);
+        var existing = (itemValue, key) switch
+        {
+            (null, _) => values.OfType<JsonObject>().FirstOrDefault(v => JsonNode.DeepEquals(v, obj)),
+            (_, not null) => index.GetValueOrDefault(key),
+            _ => values.OfType<JsonObject>().FirstOrDefault(v => SameValue(v[ScimAttributeNames.Value], itemValue, IsCaseExactValue(attribute))),
+        };
 
         if (existing is null)
         {
             values.Add(obj);
+            if (key is not null)
+            {
+                index.TryAdd(key, obj);
+            }
+
             return obj;
         }
 

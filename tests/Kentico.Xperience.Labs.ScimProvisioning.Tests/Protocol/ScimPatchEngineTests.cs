@@ -24,6 +24,38 @@ public class ScimPatchEngineTests
     private static string?[] MemberValues(JsonObject group) =>
         group["members"] is JsonArray members ? [.. members.Select(m => (string?)m!["value"])] : [];
 
+    [Test]
+    public void Parse_Rejects_Too_Many_Operations()
+    {
+        string operations = $"[{string.Join(',', Enumerable.Repeat("""{"op":"replace","path":"displayName","value":"x"}""", ScimPatchRequest.MaxOperations + 1))}]";
+
+        var ex = Assert.Throws<ScimException>(() => ScimPatchRequest.Parse(Fixture.Patch(operations)));
+
+        Assert.That(ex!.ScimType, Is.EqualTo(ScimErrorTypes.InvalidValue));
+    }
+
+    [Test]
+    public void Parse_Rejects_Too_Many_Value_Items()
+    {
+        string members = string.Join(',', Enumerable.Range(0, ScimPatchRequest.MaxValueItems + 1).Select(i => $$"""{"value":"{{Guid.NewGuid()}}"}"""));
+
+        var ex = Assert.Throws<ScimException>(() => ScimPatchRequest.Parse(Fixture.Patch($$"""[{"op":"add","path":"members","value":[{{members}}]}]""")));
+
+        Assert.That(ex!.ScimType, Is.EqualTo(ScimErrorTypes.InvalidValue));
+    }
+
+    [Test]
+    public void Add_Max_Members_Merges_Duplicates_Case_Insensitively()
+    {
+        var ids = Enumerable.Range(0, ScimPatchRequest.MaxValueItems - 1).Select(_ => Guid.NewGuid().ToString()).ToList();
+        string members = string.Join(',', ids.Select(id => $$"""{"value":"{{id}}"}""").Append($$"""{"value":"{{ids[0].ToUpperInvariant()}}"}"""));
+
+        var result = PatchGroup($$"""[{"op":"add","path":"members","value":[{{members}}]}]""");
+
+        Assert.That(MemberValues(result.Resource), Has.Length.EqualTo(2 + ids.Count));
+        Assert.That(result.MembersAdded, Has.Count.EqualTo(ids.Count));
+    }
+
     // RFC 7644 §3.5.2.1: add members.
     [Test]
     public void Add_Members_Appends()
