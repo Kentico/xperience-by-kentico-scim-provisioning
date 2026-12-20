@@ -45,8 +45,8 @@ internal sealed class ScimSettingsPage(
             {
                 Headline = settings.LastModified is null ? "Configuration defaults apply" : "Saved settings apply",
                 Content = settings.LastModified is { } saved
-                    ? $"Last saved {ScimAdminText.FormatDateTime(saved)}. The ScimProvisioning section in appsettings.json no longer applies, except RequireHttps. Changes take effect within 30 seconds."
-                    : "These values come from the ScimProvisioning section in appsettings.json until you save this page. Changes take effect within 30 seconds.",
+                    ? $"Last saved {ScimAdminText.FormatDateTime(saved)}. The KenticoLabsScimProvisioning section in appsettings.json no longer applies, except RequireHttps. Changes take effect within 30 seconds."
+                    : "These values come from the KenticoLabsScimProvisioning section in appsettings.json until you save this page. Changes take effect within 30 seconds.",
                 Type = CalloutType.QuickTip,
                 Placement = CalloutPlacement.OnDesk,
             },

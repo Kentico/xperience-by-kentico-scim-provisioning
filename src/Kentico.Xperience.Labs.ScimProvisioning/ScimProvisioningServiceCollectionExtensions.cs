@@ -19,7 +19,7 @@ public static class ScimProvisioningServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the SCIM Provisioning services, the <c>ScimBearer</c> authentication scheme (never a default scheme),
-    /// and its authorization policy. Options come from the <c>ScimProvisioning</c> configuration section.
+    /// and its authorization policy. Options come from the <c>KenticoLabsScimProvisioning</c> configuration section.
     /// Then call <c>app.MapScimProvisioning()</c> after <c>app.UseKentico()</c>.
     /// </summary>
     public static IServiceCollection AddScimProvisioning(this IServiceCollection services, IConfiguration configuration)

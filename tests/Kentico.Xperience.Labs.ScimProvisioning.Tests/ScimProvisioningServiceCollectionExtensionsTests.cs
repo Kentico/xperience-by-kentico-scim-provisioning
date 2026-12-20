@@ -42,10 +42,10 @@ public class ScimProvisioningServiceCollectionExtensionsTests
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ScimProvisioning:RequireHttps"] = "false",
-                ["ScimProvisioning:Mode"] = "LifecycleOnly",
-                ["ScimProvisioning:AdoptionExclusions:0"] = "breakglass",
-                ["ScimProvisioning:RateLimitPerMinute"] = "60",
+                ["KenticoLabsScimProvisioning:RequireHttps"] = "false",
+                ["KenticoLabsScimProvisioning:Mode"] = "LifecycleOnly",
+                ["KenticoLabsScimProvisioning:AdoptionExclusions:0"] = "breakglass",
+                ["KenticoLabsScimProvisioning:RateLimitPerMinute"] = "60",
             })
             .Build();
         var services = new ServiceCollection();

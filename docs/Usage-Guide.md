@@ -45,7 +45,7 @@ app.MapScimProvisioning();
 
 ```json
 {
-  "ScimProvisioning": {
+  "KenticoLabsScimProvisioning": {
     "RequireHttps": true,
     "AdoptLocalAccounts": false,
     "Mode": "LifecycleAndRoles",

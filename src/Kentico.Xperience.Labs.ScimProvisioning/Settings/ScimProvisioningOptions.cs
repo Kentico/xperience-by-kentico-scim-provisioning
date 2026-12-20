@@ -1,7 +1,7 @@
 namespace Kentico.Xperience.Labs.ScimProvisioning.Settings;
 
 /// <summary>
-/// Options bound from the <c>ScimProvisioning</c> configuration section. <see cref="RequireHttps"/> and
+/// Options bound from the <c>KenticoLabsScimProvisioning</c> configuration section. <see cref="RequireHttps"/> and
 /// <see cref="AdoptLocalAccounts"/> always apply; the other values are defaults used until an administrator saves the settings in the administration (stored in the database).
 /// </summary>
 public sealed class ScimProvisioningOptions
@@ -9,7 +9,7 @@ public sealed class ScimProvisioningOptions
     /// <summary>
     /// Configuration section name.
     /// </summary>
-    public const string SectionName = "ScimProvisioning";
+    public const string SectionName = "KenticoLabsScimProvisioning";
 
     /// <summary>
     /// Rejects SCIM requests not sent over HTTPS with 403 (no redirect). Default <see langword="true"/>;
