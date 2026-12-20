@@ -22,7 +22,7 @@ Last updated: 2026-11-24
 
 ## Security review fixes (2026-11-24)
 
-- Adoption: only SSO accounts (`UserIsExternal`) unless `ScimProvisioning:AdoptLocalAccounts` (config only, default off; on in DancingGoat Development/CI because the sample has no SSO). Local-password users never get their email changed.
+- Adoption: only SSO accounts (`UserIsExternal`) unless `KenticoLabsScimProvisioning:AdoptLocalAccounts` (config only, default off; on in DancingGoat Development/CI because the sample has no SSO). Local-password users never get their email changed.
 - Parser: filter/path ≤ 512 chars, ≤ 3 `and`, no grouping parentheses (removes unbounded recursion).
 - Requests: body ≤ 1 MB (413); PATCH ≤ 100 operations, ≤ 1000 items per `value`; multi-valued add merges via a value index (linear).
 - Request log: 401/403/429 rows sampled once per client (IPv4, IPv6 /64, or token for 429) per minute, ≤ 10k keys; ILogger warning once per 15 min.
