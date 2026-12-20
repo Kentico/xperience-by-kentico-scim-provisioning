@@ -44,7 +44,7 @@ The **SCIM Provisioning (Labs)** application under **Configuration** shows the e
 
 | Xperience Version | Library Version |
 | ----------------- | --------------- |
-| >= 31.10.3        | 1.0.0           |
+| >= 32.0.2         | 1.0.0           |
 
 ### Dependencies
 

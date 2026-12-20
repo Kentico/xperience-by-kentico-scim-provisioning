@@ -14,7 +14,7 @@ Last updated: 2026-11-24
 
 ## Final validation (orchestrator, 2026-11-24)
 
-- Solution build 0 errors (only pre-existing NU1902/NU1903 for transitive `System.Security.Cryptography.Pkcs` 10.0.0); 287 unit tests pass; `dotnet format --verify-no-changes` clean; format/lint/typecheck pass in `tests/e2e` and admin `Client/`.
+- Xperience 32.0.2 (library minimum and DancingGoat). Solution build 0 errors (only NU1903 for `Microsoft.Bcl.Cryptography` 10.0.15 in AppHost, via Aspire); 310 unit tests pass; `dotnet format --verify-no-changes` clean; format/lint/typecheck pass in `tests/e2e` and admin `Client/`.
 - `npm test` under `aspire run`: 25/25. Without Aspire, Overview fails because Development uses the admin client in Proxy mode (documented in `tests/e2e/README.md`), so not a bug.
 - Fixed test flake: `openCreateTokenDialog` waited 5 s for the lazily loaded action component; cold start needs longer → 30 s. Seen in slices 5, 6 and the orchestrator run. Passed warm after the fix; cold start after the fix not re-run.
 - CI repository: schema-only diff, no test data. Screenshots reviewed (7, match spec 4 page table).
@@ -29,7 +29,7 @@ Last updated: 2026-11-24
 - Permissions: Manage tokens merged into Update (both were administrator-equivalent). Docs: Update is administrator access; group-name auto-mapping trusts the IdP admin.
 - Token last-used: column-only `BulkUpdate` guarded by `Revoked = 0` (`Set` writes all columns and could undo a concurrent revoke).
 - Docs: forwarded headers behind TLS-terminating proxies; which changes rotate the security stamp.
-- Accepted: last-admin guard race (recoverable through the IdP or the built-in `administrator`), Tier 4 items, Pkcs 10.0.0 from Xperience (pinned in examples/tests only). Template items (action SHA pins, DancingGoat `min-release-age`, `--allow-scripts No` in `Update-Xperience.ps1`) passed to the template.
+- Accepted: last-admin guard race (recoverable through the IdP or the built-in `administrator`), Tier 4 items, Pkcs advisory gone (Xperience 32.0.2 brings 10.0.15; pin removed). Template items (action SHA pins, DancingGoat `min-release-age`, `--allow-scripts No` in `Update-Xperience.ps1`) passed to the template.
 - Not run: e2e suite (adoption tests rely on the Development/CI config).
 
 ## Slice 2 notes
